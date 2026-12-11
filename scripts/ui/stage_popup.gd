@@ -68,7 +68,10 @@ func _build() -> void:
 	file.add_theme_font_override("font", UiStyle.FONT_DISPLAY_SEMIBOLD)
 	tag_row.add_child(file)
 	if battle and StageDefs.is_cleared(SaveManager, code):
-		tag_row.add_child(UiStyle.label("STAGE_CLEAR_TAG", 14, UiStyle.STATUS_CONTAMINATION, true))
+		var n := StageDefs.stars(SaveManager, code)
+		tag_row.add_child(UiStyle.label("★".repeat(n) + "☆".repeat(3 - n), 18, Color("#FFD24A"), true))
+	elif not battle and StageDefs.is_cleared(SaveManager, code):
+		tag_row.add_child(UiStyle.label("STORY_READ_DONE", 14, Color("#B8D2FF"), true))
 	_body.add_child(tag_row)
 	_body.add_child(UiStyle.label(d.title_key, 34, Color("#F7F8F9"), true))
 	var desc := UiStyle.wrap_label(d.desc_key, 17, 748, Color("#C9CDD2"))
@@ -90,6 +93,8 @@ func _build() -> void:
 			info.add_child(UiStyle.label(pair[0], 15, UiStyle.TEXT_MUTED))
 			info.add_child(UiStyle.label(pair[1], 17, Color("#F2F3F5"), true))
 		_body.add_child(info)
+		var conds := UiStyle.label("%s  ·  %s  ·  %s" % [tr("STAR_COND_CLEAR"), tr("STAR_COND_NO_DOWN"), tr("STAR_COND_TIME") % (240 if StageDefs.is_boss(code) else 150)], 14, UiStyle.TEXT_MUTED)
+		_body.add_child(conds)
 		var party := UiStyle.hbox(10)
 		for id in [&"j", &"ra", &"stage", &"phase"]:
 			var c := Progression.load_character(id)
@@ -110,14 +115,31 @@ func _build() -> void:
 		_start.disabled = not unlocked
 		_start.pressed.connect(_deploy)
 		row.add_child(_start)
+		# 소탕: 별 3개 클리어한 스테이지만 (명일방주 · 무기미도)
+		if StageDefs.stars(SaveManager, code) >= 3:
+			for times in [1, 3]:
+				var sw := _button(tr("STAGE_SWEEP") % times, false)
+				sw.name = "Sweep%d" % times
+				sw.custom_minimum_size.x = 170
+				sw.pressed.connect(_sweep.bind(times))
+				row.add_child(sw)
 	else:
 		_start = null
+		var read := _button(tr("STORY_READ") if not StageDefs.is_cleared(SaveManager, code) else tr("STORY_READ_DONE"), true)
+		read.name = "ReadButton"
+		read.disabled = not unlocked or StageDefs.is_cleared(SaveManager, code)
+		read.pressed.connect(func():
+			if SaveManager.read_record(code):
+				close())
+		row.add_child(read)
 	var close_btn := _button(tr("SETTINGS_CLOSE"), false)
 	close_btn.name = "CloseButton"
 	close_btn.pressed.connect(close)
 	row.add_child(close_btn)
 	_body.add_child(row)
 	if battle:
+		if StageDefs.is_cleared(SaveManager, code) and StageDefs.stars(SaveManager, code) < 3:
+			_body.add_child(UiStyle.label("STAGE_SWEEP_LOCKED", 13, Color("#B8D2FF")))
 		_body.add_child(UiStyle.label("STAGE_CONTROLS_HINT", 13, UiStyle.TEXT_MUTED))
 	if not battle and _start == null:
 		close_btn.grab_focus.call_deferred()
@@ -148,6 +170,18 @@ func _button(text: String, primary: bool) -> Button:
 	b.add_theme_color_override("font_pressed_color", Color.WHITE)
 	b.add_theme_color_override("font_disabled_color", Color("#7D848C"))
 	return b
+
+
+func _sweep(times: int) -> void:
+	var r := SaveManager.sweep(code, times)
+	var msg := ""
+	if r.has("error"):
+		msg = tr("ERR_ENERGY") if r.error == "energy" else tr("STAGE_SWEEP_LOCKED")
+	else:
+		msg = tr("STAGE_SWEEP_DONE") % [times, OfflineContent.reward_text(r)]
+	var l := UiStyle.label(msg, 16, Color("#B8D2FF") if not r.has("error") else Color("#FF6B6B"), true)
+	l.name = "SweepResult"
+	_body.add_child(l)
 
 
 func _deploy() -> void:

@@ -18,6 +18,7 @@ var _time := 0.0
 func setup(w: CombatWorld) -> void:
 	world = w
 	unit = w.leader
+	w.leader_changed.connect(func(u): unit = u; _manual_target = null)
 
 
 func aim_point() -> Vector2:
@@ -29,7 +30,7 @@ func _physics_process(delta: float) -> void:
 	_dodge_cd = maxf(0.0, _dodge_cd - delta)
 	if world == null or world.state != CombatWorld.State.RUNNING or get_tree().paused or not unit.alive:
 		return
-	if unit.has_status(Status.DODGE):
+	if unit.has_status(Status.DODGE) or not unit.controlled:
 		return
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	unit.move_dir(dir, delta)

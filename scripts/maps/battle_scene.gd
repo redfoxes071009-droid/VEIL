@@ -7,6 +7,9 @@ var world: CombatWorld
 var controller: PlayerController
 var hud: BattleHud
 var _result: Control
+## 배속은 전투 사이에도 유지 (1 또는 2). 자동 전투도 유지.
+static var speed := 1
+static var auto := false
 
 
 func _ready() -> void:
@@ -41,14 +44,55 @@ func _ready() -> void:
 	hud = BattleHud.new()
 	add_child(hud)
 	hud.setup(world)
+	hud.auto_btn.pressed.connect(func(): set_auto(not auto))
+	hud.speed_btn.pressed.connect(func(): set_speed(2 if speed == 1 else 1))
+	set_auto(auto)
+	set_speed(speed)
 	GameManager.set_state(GameManager.State.PLAYING)
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and world.state == CombatWorld.State.RUNNING:
+		if event.keycode == KEY_T:
+			set_auto(not auto)
+		elif event.keycode == KEY_X:
+			set_speed(2 if speed == 1 else 1)
+
+
+## 자동 전투: J도 AI가 움직임 (단말 → 출구, 스킬 자동). 동료 스킬도 자동.
+func set_auto(on: bool) -> void:
+	auto = on
+	for u in world.party:
+		u.controlled = false
+	world.leader.controlled = not on
+	for u in world.party:
+		u.auto_skills = on or (u != world.leader and SettingsManager.ally_auto_skills)
+	hud.auto_btn.text = tr("HUD_AUTO_ON") if on else tr("HUD_AUTO_OFF")
+	_mark(hud.auto_btn, on)
+
+
+func set_speed(v: int) -> void:
+	speed = v
+	Engine.time_scale = float(v)
+	hud.speed_btn.text = "▶▶ x%d" % v if v > 1 else "▶ x1"
+	_mark(hud.speed_btn, v > 1)
+
+
+static func _mark(b: Button, on: bool) -> void:
+	b.modulate = Color(1.25, 1.2, 1.5) if on else Color.WHITE
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+
+
 func _on_finished(won: bool) -> void:
+	Engine.time_scale = 1.0
+	var stars := world.stars_earned()
 	await get_tree().create_timer(0.8).timeout
 	var reward := {}
 	if won and SaveManager.is_loaded():
-		reward = SaveManager.clear_stage(SceneManager.battle_stage)
+		reward = SaveManager.clear_stage(SceneManager.battle_stage, stars)
 	GameManager.set_state(GameManager.State.TITLE)
 	_show_result(won, reward)
 
@@ -62,33 +106,48 @@ func _show_result(won: bool, reward: Dictionary) -> void:
 	_result.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(_result)
 	var scrim := ColorRect.new()
-	scrim.color = Color(UiStyle.BG_BASE, 0.8)
+	scrim.color = Color(0, 0, 0, 0.78)
 	scrim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_result.add_child(scrim)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_result.add_child(center)
-	var p := UiStyle.panel(UiStyle.BG_PANEL, UiStyle.STATUS_CONTAMINATION if won else UiStyle.STATUS_HP, 40)
-	center.add_child(p)
-	var col := UiStyle.vbox(20)
+	var p := ScreenBase.card(ScreenBase.ACCENT if won else Color("#E5484D"), 44)
+	p.custom_minimum_size = Vector2(820, 0)
+	_result.add_child(p)
+	var col := UiStyle.vbox(18)
 	p.add_child(col)
-	col.add_child(UiStyle.label("RESULT_WIN" if won else "RESULT_LOSE", 48, UiStyle.TEXT_PRIMARY, true))
+	var code := SceneManager.battle_stage
+	col.add_child(UiStyle.label("FILE / •  " + code, 16, Color("#C9CDD2")))
+	col.add_child(UiStyle.label("RESULT_WIN" if won else "RESULT_LOSE", 56, Color("#F2F3F5"), true))
 	if won:
+		var n := int(reward.get("stars", 1))
+		var st := UiStyle.label("★".repeat(n) + "☆".repeat(3 - n), 44, Color("#FFD24A"), true)
+		st.name = "Stars"
+		col.add_child(st)
+		var conds := UiStyle.vbox(4)
+		var ok := [true, not world.any_ally_down(), world.elapsed <= world.time_limit()]
+		var keys := [tr("STAR_COND_CLEAR"), tr("STAR_COND_NO_DOWN"), tr("STAR_COND_TIME") % int(world.time_limit())]
+		for i in 3:
+			conds.add_child(UiStyle.label(("★ " if ok[i] else "☆ ") + keys[i], 15, UiStyle.TEXT_PRIMARY if ok[i] else UiStyle.TEXT_MUTED))
+		col.add_child(conds)
 		var r := reward.duplicate()
 		r.erase("first_clear")
-		col.add_child(UiStyle.label(OfflineContent.reward_text(r), 18))
-		var extra := "%s +%d · %s +%d" % [tr("RESULT_PLAYER_EXP"), int(r.get("player_exp", 0)), tr("RESULT_BP_XP"), int(r.get("bp_xp", 0))]
+		r.erase("stars")
+		col.add_child(UiStyle.label(OfflineContent.reward_text(r), 20, Color("#E6E8EB"), true))
+		var extra := "%s +%d · %s +%d · %s %d:%02d" % [tr("RESULT_PLAYER_EXP"), int(r.get("player_exp", 0)), tr("RESULT_BP_XP"), int(r.get("bp_xp", 0)),
+			tr("RESULT_TIME"), int(world.elapsed) / 60, int(world.elapsed) % 60]
 		col.add_child(UiStyle.label(extra, 16, UiStyle.TEXT_MUTED))
 		if reward.get("first_clear", false):
-			col.add_child(UiStyle.label("RESULT_FIRST_CLEAR", 16, UiStyle.STATUS_CONTAMINATION))
+			col.add_child(UiStyle.label("RESULT_FIRST_CLEAR", 16, ScreenBase.ACCENT, true))
+		if n == 3:
+			col.add_child(UiStyle.label("RESULT_SWEEP_OPEN", 15, ScreenBase.ACCENT))
 	else:
 		col.add_child(UiStyle.label("RESULT_LOSE_HINT", 18, UiStyle.TEXT_MUTED))
 	var row := UiStyle.hbox(16)
-	var lobby := UiStyle.button("RESULT_TO_STORY", true, 20)
+	var lobby := ScreenBase.action_button(tr("RESULT_TO_STORY"), true, 20, 260)
 	lobby.name = "ToStory"
 	lobby.pressed.connect(func(): SceneManager.change_scene(SceneManager.STORY_SCENE))
 	row.add_child(lobby)
-	var retry := UiStyle.button("RESULT_RETRY", false, 20)
+	var retry := ScreenBase.action_button(tr("RESULT_RETRY"), false, 20, 220)
+	retry.name = "Retry"
 	retry.pressed.connect(func():
 		if SaveManager.start_stage(SceneManager.battle_stage):
 			SceneManager.change_scene(SceneManager.BATTLE_SCENE)
@@ -96,4 +155,6 @@ func _show_result(won: bool, reward: Dictionary) -> void:
 			retry.text = tr("ERR_ENERGY"))
 	row.add_child(retry)
 	col.add_child(row)
+	p.reset_size()
+	p.position = ((Vector2(1920, 1080) - p.size) * 0.5).floor()
 	lobby.grab_focus()

@@ -110,7 +110,7 @@ MAIL_WELCOME,VEIL에 오신 것을 환영합니다,Welcome to VEIL
 MAIL_WELCOME_BODY,모집에 쓸 수 있는 크리스탈을 보내드립니다.,Here are some crystals for recruitment.
 MENU_CONTINUE,계속하기,Continue
 MENU_TO_LOBBY,로비로,Return to Lobby
-MSG_LEADER_DOWN,J가 쓰러졌습니다.,J has fallen.
+MSG_LEADER_DOWN,지휘 캐릭터가 쓰러졌습니다. 다음 캐릭터가 지휘를 넘겨받습니다.,Your leader fell. The next character takes command.
 MSG_TERMINAL,[단말 기록] 큐브 반출 목록 #A-17 … 일부 손상. 'BITE 수송대가 3구역으로 이동' — 출구 잠금이 해제되었습니다.,[Terminal] Cube export list #A-17 … partially corrupted. 'BITE convoy moving to Sector 3' — Exit unlocked.
 NEW_GAME_CONFIRM,저장된 진행을 지우고 새로 시작할까요?,Delete your saved progress and start over?
 NOTICE_1_BODY,이 빌드는 전투·로비 구조 확인용 프로토타입입니다. 그래픽 일부와 모든 사운드는 임시입니다.,This build is a prototype for combat and lobby structure. Some graphics and all audio are placeholders.
@@ -413,3 +413,14 @@ INV_CREDIT_DESC,레벨업 · 건설 업그레이드에 쓰는 기본 재화.,Bas
 INV_CRYSTAL_DESC,모집에 쓰는 재화. 첫 클리어 · 임무 · 출석 · 연구실에서 얻습니다.,"Used to recruit. From first clears, missions, check-ins and the Lab."
 INV_ENERGY_DESC,전투 출격과 소탕에 씁니다. 6분마다 1씩 회복.,Spent to deploy and sweep. Recovers 1 every 6 minutes.
 INV_SHARD_DESC,같은 캐릭터의 돌파에 씁니다.,Used for that character's breakthrough.
+STAR_COND_CLEAR,클리어,Clear
+STAR_COND_NO_DOWN,아무도 쓰러지지 않음,No one falls
+STAR_COND_TIME,%d초 안에 클리어,Clear within %ds
+HUD_AUTO_ON,자동 전투 ON  (T),Auto ON  (T)
+HUD_AUTO_OFF,자동 전투 OFF  (T),Auto OFF  (T)
+RESULT_TIME,전투 시간,Time
+RESULT_SWEEP_OPEN,별 3개 달성 — 이제 이 스테이지를 소탕할 수 있습니다.,3 stars — you can now sweep this stage.
+STAGE_SWEEP,소탕 ×%d,Sweep ×%d
+STAGE_SWEEP_LOCKED,별 3개로 클리어하면 소탕(전투 없이 보상)이 열립니다.,Clear with 3 stars to unlock Sweep (rewards without fighting).
+STAGE_SWEEP_DONE,소탕 ×%d 완료: %s,Swept ×%d: %s
+MSG_PARTY_DOWN,파티가 전멸했습니다.,The whole party has fallen.

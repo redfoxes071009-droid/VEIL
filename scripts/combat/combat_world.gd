@@ -114,16 +114,41 @@ func apply_map(index: int) -> void:
 func next_waypoint(from: Vector2, to: Vector2) -> Vector2:
 	if _astar == null or _segment_clear(from, to):
 		return to
-	var a := _cell(from)
-	var b := _cell(to)
-	if _astar.is_point_solid(b) or _astar.is_point_solid(a):
+	var a := _free_cell_near(from)
+	var b := _free_cell_near(to)
+	if a.x < 0 or b.x < 0:
 		return to
 	var path := _astar.get_point_path(a, b)
-	for i in range(1, path.size()):
-		var wp: Vector2 = path[i] + Vector2(CELL, CELL) * 0.5
-		if not _segment_clear(from, wp) and i > 1:
-			return path[i - 1] + Vector2(CELL, CELL) * 0.5
-	return to if path.size() <= 1 else path[mini(path.size() - 1, 1)] + Vector2(CELL, CELL) * 0.5
+	if path.is_empty():
+		return to
+	# 경로 위에서 지금 위치에서 곧게 보이는 가장 먼 점으로 (지그재그 · 벽 앞 왕복 방지)
+	var half := Vector2(CELL, CELL) * 0.5
+	var best: Vector2 = path[0] + half
+	for i in range(path.size()):
+		var wp: Vector2 = path[i] + half
+		if _segment_clear(from, wp):
+			best = wp
+		elif i > 0:
+			break
+	return best
+
+
+## 막힌 칸이면 실제 위치에서 가장 가까운 빈 칸 (반경 4칸 안, 없으면 (-1, -1)).
+func _free_cell_near(p: Vector2) -> Vector2i:
+	var c := _cell(p)
+	if not _astar.is_point_solid(c):
+		return c
+	var best := Vector2i(-1, -1)
+	var bd := INF
+	for dx in range(-4, 5):
+		for dy in range(-4, 5):
+			var n := c + Vector2i(dx, dy)
+			if _astar.is_in_boundsv(n) and not _astar.is_point_solid(n):
+				var d := (Vector2(n) * CELL + Vector2(CELL, CELL) * 0.5).distance_squared_to(p)
+				if d < bd:
+					bd = d
+					best = n
+	return best
 
 
 func _cell(p: Vector2) -> Vector2i:
@@ -132,15 +157,20 @@ func _cell(p: Vector2) -> Vector2i:
 
 func _segment_clear(a: Vector2, b: Vector2) -> bool:
 	for r in obstacles:
+		# 여유 폭(margin) 안에 서 있으면 실제 벽 크기로만 검사 (벽 옆에서 빠져나갈 수 있게)
 		var g := r.grow(PATH_MARGIN - 2)
-		if g.has_point(a) or g.has_point(b):
-			if g.has_point(b):
-				return false
-			continue
-		if Geometry2D.segment_intersects_segment(a, b, g.position, Vector2(g.end.x, g.position.y)) != null \
-				or Geometry2D.segment_intersects_segment(a, b, g.position, Vector2(g.position.x, g.end.y)) != null \
-				or Geometry2D.segment_intersects_segment(a, b, g.end, Vector2(g.end.x, g.position.y)) != null \
-				or Geometry2D.segment_intersects_segment(a, b, g.end, Vector2(g.position.x, g.end.y)) != null:
+		if g.has_point(a):
+			g = r.grow(1)
+			if g.has_point(a):
+				continue
+		if g.has_point(b):
+			return false
+		var c1 := g.position
+		var c2 := Vector2(g.end.x, g.position.y)
+		var c3 := g.end
+		var c4 := Vector2(g.position.x, g.end.y)
+		if Geometry2D.segment_intersects_segment(a, b, c1, c2) != null or Geometry2D.segment_intersects_segment(a, b, c2, c3) != null \
+				or Geometry2D.segment_intersects_segment(a, b, c3, c4) != null or Geometry2D.segment_intersects_segment(a, b, c4, c1) != null:
 			return false
 	return true
 
@@ -162,10 +192,47 @@ func simulate(delta: float) -> void:
 		_finish(true)
 
 
+## 별 조건 제한 시간 (초): 보스 240, 그 외 150
+func time_limit() -> float:
+	return 240.0 if boss else 150.0
+
+
+func any_ally_down() -> bool:
+	for u in party:
+		if not u.alive:
+			return true
+	return false
+
+
+## 이번 전투의 별 (승리했을 때): 1 클리어 + 1 아무도 쓰러지지 않음 + 1 제한 시간 안
+func stars_earned() -> int:
+	if state != State.WON:
+		return 0
+	return 1 + (0 if any_ally_down() else 1) + (1 if elapsed <= time_limit() else 0)
+
+
+signal leader_changed(new_leader: Unit)
+
+## 지휘 중인 캐릭터가 쓰러지면 살아 있는 다음 캐릭터가 지휘를 넘겨받습니다 (전원 쓰러지면 패배).
 func _on_unit_died(u: Unit) -> void:
-	if u == leader:
-		message.emit("MSG_LEADER_DOWN")
+	if u.team != Unit.Team.PLAYER:
+		return
+	var next: Unit = null
+	for a in party:
+		if a.alive:
+			next = a
+			break
+	if next == null:
+		message.emit("MSG_PARTY_DOWN")
 		_finish(false)
+		return
+	if u == leader:
+		var was_controlled := u.controlled
+		u.controlled = false
+		leader = next
+		next.controlled = was_controlled
+		message.emit("MSG_LEADER_DOWN")
+		leader_changed.emit(next)
 
 
 func _finish(won: bool) -> void:

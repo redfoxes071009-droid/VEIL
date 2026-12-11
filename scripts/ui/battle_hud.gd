@@ -9,6 +9,13 @@ var _objective: Label
 var _message: PanelContainer
 var _message_label: Label
 var _prompt: PanelContainer
+var _stars: Array[Label] = []
+var _boss_panel: Control
+var _boss_bar: Control
+var _boss_label: Label
+var auto_btn: Button
+var speed_btn: Button
+var _time_label: Label
 
 
 func setup(w: CombatWorld) -> void:
@@ -37,10 +44,47 @@ func _build() -> void:
 	ov.add_child(UiStyle.label("HUD_REQUEST", 13, UiStyle.ACCENT_VOID, true))
 	_objective = UiStyle.label("", 20)
 	ov.add_child(_objective)
+	# 별 조건 (명일방주 · 리버스: 1999 스테이지 평가)
+	var sep := ColorRect.new()
+	sep.color = Color(1, 1, 1, 0.12)
+	sep.custom_minimum_size = Vector2(370, 1)
+	ov.add_child(sep)
+	for key in ["STAR_COND_CLEAR", "STAR_COND_NO_DOWN", "STAR_COND_TIME"]:
+		var l := UiStyle.label("", 14, UiStyle.TEXT_MUTED)
+		ov.add_child(l)
+		_stars.append(l)
+	_stars[0].text = "☆ " + tr("STAR_COND_CLEAR")
+	_stars[1].text = "★ " + tr("STAR_COND_NO_DOWN")
+	_time_label = _stars[2]
 	obj.add_child(ov)
 	obj.position = Vector2(1480, 32)
 	obj.custom_minimum_size = Vector2(408, 0)
 	root.add_child(obj)
+
+	# 자동 전투 · 배속 (무기미도 · 리버스: 1999)
+	var ctl := UiStyle.hbox(10)
+	ctl.position = Vector2(1480, 236)
+	auto_btn = ScreenBase.action_button(tr("HUD_AUTO_OFF"), false, 16, 199)
+	auto_btn.name = "AutoButton"
+	auto_btn.focus_mode = Control.FOCUS_NONE
+	ctl.add_child(auto_btn)
+	speed_btn = ScreenBase.action_button("x1", false, 16, 199)
+	speed_btn.name = "SpeedButton"
+	speed_btn.focus_mode = Control.FOCUS_NONE
+	ctl.add_child(speed_btn)
+	root.add_child(ctl)
+
+	# 보스 체력
+	if world.boss:
+		_boss_panel = UiStyle.vbox(6)
+		_boss_panel.position = Vector2(560, 28)
+		_boss_label = UiStyle.label(world.boss.display_name, 22, Color("#FF6B7A"), true)
+		_boss_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_boss_label.custom_minimum_size = Vector2(800, 0)
+		_boss_panel.add_child(_boss_label)
+		_boss_bar = UiStyle.bar(1.0, Color("#E5484D"), Vector2(800, 14))
+		_boss_panel.add_child(_boss_bar)
+		root.add_child(_boss_panel)
 
 	var bar := UiStyle.panel(Color(UiStyle.BG_BASE, 0.82), UiStyle.LINE_DEFAULT, 14)
 	var bh := UiStyle.hbox(30)
@@ -176,7 +220,16 @@ func _process(_delta: float) -> void:
 		var sb: StyleBoxFlat = s.box.get_theme_stylebox("panel")
 		sb.border_color = border
 		sb.set_border_width_all(2 if border != UiStyle.LINE_DEFAULT else 1)
-	_prompt.visible = world.can_interact(world.leader)
+	_prompt.visible = world.can_interact(world.leader) and world.leader.controlled
+	var left := world.time_limit() - world.elapsed
+	_time_label.text = ("★ " if left >= 0.0 else "☆ ") + tr("STAR_COND_TIME") % maxi(0, int(ceil(left)))
+	_time_label.add_theme_color_override("font_color", UiStyle.TEXT_PRIMARY if left >= 0.0 else UiStyle.TEXT_MUTED)
+	var down := world.any_ally_down()
+	_stars[1].text = ("☆ " if down else "★ ") + tr("STAR_COND_NO_DOWN")
+	_stars[1].add_theme_color_override("font_color", UiStyle.TEXT_MUTED if down else UiStyle.TEXT_PRIMARY)
+	if _boss_bar and world.boss:
+		UiStyle.set_bar(_boss_bar, world.boss.hp_ratio())
+		_boss_label.text = "%s   %d%%" % [world.boss.display_name, int(ceil(world.boss.hp_ratio() * 100.0))]
 
 
 func show_message(key: String) -> void:

@@ -250,14 +250,6 @@ func test_terminal_opens_exit_and_win() -> void:
 	_free(w)
 
 
-func test_leader_down_is_defeat() -> void:
-	var w := _world()
-	w.leader.take_damage(1e9)
-	check_eq(w.state, CombatWorld.State.LOST, "J가 쓰러지면 패배")
-	_free(w)
-
-
-## J까지 AI로 돌려 전투가 끝까지 진행되는지 확인 (밸런스·멈춤 검사).
 func test_ai_battle_clears_enemies() -> void:
 	var w := _world()
 	for u in w.party:
@@ -267,3 +259,52 @@ func test_ai_battle_clears_enemies() -> void:
 	check(w.leader.alive, "J 생존")
 	check_eq(w.enemies().size(), 0, "90초 안에 적 전멸 (남은 적 %d)" % w.enemies().size())
 	_free(w)
+
+
+## 자동 전투로 권장 레벨에서 이길 수 있는지 (장애물 길찾기 · 보스 · 지휘 교대 포함).
+## 전체 26개는 오래 걸려 맵 종류별 대표 스테이지만 검사합니다.
+func test_auto_battle_recommended_level() -> void:
+	for code in ["1-1", "1-5", "2-2", "S2-3"]:
+		var d := StageDefs.get_def(code)
+		var levels := {}
+		for id in Progression.ROSTER:
+			levels[id] = int(d.rec_level)
+		var w := CombatWorld.new()
+		w.auto_process = false
+		w.setup_stage(levels, 11, d)
+		w.leader.controlled = false
+		for u in w.party:
+			u.auto_skills = true
+		var t := 0.0
+		while w.state == CombatWorld.State.RUNNING and t < 300.0:
+			w.simulate(1.0 / 20.0)
+			t += 1.0 / 20.0
+		check_eq(w.state, CombatWorld.State.WON, "자동 전투 %s (권장 Lv.%d) 승리" % [code, int(d.rec_level)])
+		check(w.stars_earned() >= 1, "%s 별 1개 이상" % code)
+		w.free()
+
+
+func test_leader_handover() -> void:
+	var w := CombatWorld.new()
+	w.auto_process = false
+	w.setup_stage({}, 3, StageDefs.get_def("1-1"))
+	var j := w.leader
+	j.take_damage(999999.0)
+	check(not j.alive, "J 쓰러짐")
+	check(w.state == CombatWorld.State.RUNNING, "J가 쓰러져도 전투 계속")
+	check(w.leader != j and w.leader.alive, "다음 캐릭터가 지휘")
+	for u in w.party:
+		if u.alive:
+			u.take_damage(999999.0)
+	check_eq(w.state, CombatWorld.State.LOST, "전원 쓰러지면 패배")
+	w.free()
+
+
+func test_pathfinding_around_walls() -> void:
+	var w := CombatWorld.new()
+	w.apply_map(2)
+	var wp := w.next_waypoint(Vector2(100, 180), Vector2(320, 194))
+	check(wp != Vector2.ZERO, "경유점 계산")
+	var p := w.next_waypoint(Vector2(207, 139), Vector2(320, 194))
+	check(p.y > 139.0, "벽 모서리에서 통로 쪽으로")
+	w.free()
