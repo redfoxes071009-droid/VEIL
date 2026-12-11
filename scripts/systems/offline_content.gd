@@ -152,6 +152,20 @@ static func reward_text(reward: Dictionary) -> String:
 		elif k == "shards":
 			for id in reward.shards:
 				parts.append("%s %s ×%d" % [Progression.load_character(StringName(id)).display_name, TranslationServer.translate("CUR_SHARD"), int(reward.shards[id])])
+		elif k == "engram":
+			var sm: Node = Engine.get_main_loop().root.get_node_or_null("SaveManager")
+			var e: Dictionary = Growth.find_engram(sm, reward[k]) if sm else {}
+			if not e.is_empty():
+				parts.append("%s %s %s" % [TranslationServer.translate("ENGRAM"), Growth.engram_name(e), "★".repeat(int(e.rarity))])
+		elif k == "engrams" and reward[k] is Array and not reward[k].is_empty():
+			var sm2: Node = Engine.get_main_loop().root.get_node_or_null("SaveManager")
+			var best := 0
+			for uid in reward[k]:
+				var e2: Dictionary = Growth.find_engram(sm2, uid) if sm2 else {}
+				best = maxi(best, int(e2.get("rarity", 0)))
+			parts.append("%s ×%d (%s)" % [TranslationServer.translate("ENGRAM"), reward[k].size(), "★".repeat(best)])
+		elif k == "engram_rolls":
+			parts.append("%s ×%d" % [TranslationServer.translate("ENGRAM"), int(reward[k])])
 		elif k == "shards_pick":
 			parts.append("%s ×%d" % [TranslationServer.translate("SHOP_PICK_SHARD"), int(reward[k])])
 	return ", ".join(parts)

@@ -30,6 +30,8 @@ func _ready() -> void:
 	world = CombatWorld.new()
 	world.name = "CombatWorld"
 	vp.add_child(world)
+	if SaveManager.is_loaded():
+		world.mods = SaveManager.party_mods()
 	world.setup_stage(SaveManager.party_levels() if SaveManager.is_loaded() else {}, 0, StageDefs.get_def(SceneManager.battle_stage),
 		SaveManager.party_order() if SaveManager.is_loaded() else [])
 	for u in world.party:
@@ -101,8 +103,14 @@ func _on_finished(won: bool) -> void:
 	var stars := world.stars_earned()
 	await get_tree().create_timer(0.8).timeout
 	var reward := {}
-	if won and SaveManager.is_loaded():
-		reward = SaveManager.clear_stage(SceneManager.battle_stage, stars)
+	var code := SceneManager.battle_stage
+	if code == OpsDefs.CRISIS and SaveManager.is_loaded():
+		# 위기 대응: 이기든 시간이 끝나든 점수를 기록
+		var sc := OpsDefs.score(world.boss_damage, won, world.hard_limit - world.elapsed)
+		reward = {"crisis_score": sc, "new_best": SaveManager.record_crisis(sc)}
+		won = true
+	elif won and SaveManager.is_loaded():
+		reward = SaveManager.clear_stage(code, stars)
 	GameManager.set_state(GameManager.State.TITLE)
 	_show_result(won, reward)
 
@@ -126,8 +134,14 @@ func _show_result(won: bool, reward: Dictionary) -> void:
 	p.add_child(col)
 	var code := SceneManager.battle_stage
 	col.add_child(UiStyle.label("FILE / •  " + code, 16, Color("#C9CDD2")))
-	col.add_child(UiStyle.label("RESULT_WIN" if won else "RESULT_LOSE", 56, Color("#F2F3F5"), true))
-	if won:
+	col.add_child(UiStyle.label("OPS_CRISIS_END" if reward.has("crisis_score") else ("RESULT_WIN" if won else "RESULT_LOSE"), 56, Color("#F2F3F5"), true))
+	if reward.has("crisis_score"):
+		var sl := UiStyle.label(tr("OPS_SCORE") % OfflineContent._num(int(reward.crisis_score)), 44, Color("#FFD24A"), true)
+		sl.name = "Score"
+		col.add_child(sl)
+		col.add_child(UiStyle.label(tr("OPS_SCORE_BEST") % OfflineContent._num(int(OpsDefs.state(SaveManager).best)), 18, ScreenBase.ACCENT if reward.new_best else UiStyle.TEXT_MUTED, true))
+		col.add_child(UiStyle.label(tr("OPS_SCORE_HINT"), 15, UiStyle.TEXT_MUTED))
+	elif won:
 		var n := int(reward.get("stars", 1))
 		var st := UiStyle.label("★".repeat(n) + "☆".repeat(3 - n), 44, Color("#FFD24A"), true)
 		st.name = "Stars"
@@ -147,14 +161,15 @@ func _show_result(won: bool, reward: Dictionary) -> void:
 		col.add_child(UiStyle.label(extra, 16, UiStyle.TEXT_MUTED))
 		if reward.get("first_clear", false):
 			col.add_child(UiStyle.label("RESULT_FIRST_CLEAR", 16, ScreenBase.ACCENT, true))
-		if n == 3:
+		if n == 3 and not reward.has("crisis_score"):
 			col.add_child(UiStyle.label("RESULT_SWEEP_OPEN", 15, ScreenBase.ACCENT))
 	else:
 		col.add_child(UiStyle.label("RESULT_LOSE_HINT", 18, UiStyle.TEXT_MUTED))
 	var row := UiStyle.hbox(16)
-	var lobby := ScreenBase.action_button(tr("RESULT_TO_STORY"), true, 20, 260)
+	var ops := OpsDefs.is_ops(code)
+	var lobby := ScreenBase.action_button(tr("OPS_BACK" if ops else "RESULT_TO_STORY"), true, 20, 260)
 	lobby.name = "ToStory"
-	lobby.pressed.connect(func(): SceneManager.change_scene(SceneManager.STORY_SCENE))
+	lobby.pressed.connect(func(): SceneManager.change_scene(SceneManager.OPS_SCENE if ops else SceneManager.STORY_SCENE))
 	row.add_child(lobby)
 	var retry := ScreenBase.action_button(tr("RESULT_RETRY"), false, 20, 220)
 	retry.name = "Retry"

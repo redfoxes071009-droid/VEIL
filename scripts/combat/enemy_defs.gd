@@ -15,7 +15,7 @@ const DEFS := {
 		"style": "ranged", "keep_distance": 70.0,
 	},
 	&"bite_brute": {
-		"name_key": "ENEMY_BRUTE", "element": 0, "hp": 30000.0, "atk": 247.5, "def": 800.0,
+		"name_key": "ENEMY_BRUTE", "cores": 1, "element": 0, "hp": 30000.0, "atk": 247.5, "def": 800.0,
 		"speed": 36.0, "range": 16.0, "interval": 1.6, "radius": 9.0, "color": Color("#8E1B4D"),
 		"style": "melee",
 	},
@@ -25,7 +25,7 @@ const DEFS := {
 		"style": "ranged", "keep_distance": 115.0,
 	},
 	&"bite_shield": {
-		"name_key": "ENEMY_SHIELD", "element": 2, "hp": 24000.0, "atk": 137.5, "def": 1500.0,
+		"name_key": "ENEMY_SHIELD", "cores": 2, "element": 2, "hp": 24000.0, "atk": 137.5, "def": 1500.0,
 		"speed": 30.0, "range": 14.0, "interval": 1.4, "radius": 8.0, "color": Color("#5D6D7E"),
 		"style": "melee",
 	},
@@ -36,25 +36,25 @@ const DEFS := {
 	},
 	# ---- 보스 (HUD 상단 체력 막대 · 광역기 slam)
 	&"boss_retriever": {
-		"name_key": "ENEMY_BOSS_RETRIEVER", "element": 1, "hp": 110000.0, "atk": 308.0, "def": 900.0,
+		"name_key": "ENEMY_BOSS_RETRIEVER", "cores": 3, "element": 1, "hp": 110000.0, "atk": 308.0, "def": 900.0,
 		"speed": 40.0, "range": 18.0, "interval": 1.3, "radius": 12.0, "color": Color("#B03A2E"),
 		"style": "melee", "boss": true,
 		"slam": {"interval": 7.0, "windup": 1.1, "radius": 42.0, "mult": 2.2},
 	},
 	&"boss_collapsed": {
-		"name_key": "ENEMY_BOSS_COLLAPSED", "element": 0, "hp": 180000.0, "atk": 352.0, "def": 700.0,
+		"name_key": "ENEMY_BOSS_COLLAPSED", "cores": 3, "element": 0, "hp": 180000.0, "atk": 352.0, "def": 700.0,
 		"speed": 46.0, "range": 20.0, "interval": 1.1, "radius": 14.0, "color": Color("#6C3483"),
 		"style": "melee", "boss": true,
 		"slam": {"interval": 6.0, "windup": 1.0, "radius": 50.0, "mult": 2.4},
 	},
 	&"boss_needle": {
-		"name_key": "ENEMY_BOSS_NEEDLE", "element": 1, "hp": 72000.0, "atk": 341.0, "def": 400.0,
+		"name_key": "ENEMY_BOSS_NEEDLE", "cores": 2, "element": 1, "hp": 72000.0, "atk": 341.0, "def": 400.0,
 		"speed": 40.0, "range": 160.0, "interval": 2.0, "radius": 10.0, "color": Color("#D4AC0D"),
 		"style": "ranged", "keep_distance": 130.0, "boss": true,
 		"slam": {"interval": 8.0, "windup": 1.4, "radius": 34.0, "mult": 2.6, "ranged": true},
 	},
 	&"boss_director": {
-		"name_key": "ENEMY_BOSS_DIRECTOR", "element": 2, "hp": 240000.0, "atk": 330.0, "def": 1000.0,
+		"name_key": "ENEMY_BOSS_DIRECTOR", "cores": 3, "element": 2, "hp": 240000.0, "atk": 330.0, "def": 1000.0,
 		"speed": 36.0, "range": 110.0, "interval": 1.5, "radius": 12.0, "color": Color("#1F618D"),
 		"style": "ranged", "keep_distance": 90.0, "boss": true,
 		"slam": {"interval": 6.5, "windup": 1.2, "radius": 46.0, "mult": 2.3, "ranged": true},

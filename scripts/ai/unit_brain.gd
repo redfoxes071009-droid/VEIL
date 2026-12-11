@@ -86,6 +86,8 @@ func _path_to(u: Unit, goal: Vector2, delta: float) -> void:
 
 func _think_enemy(u: Unit, delta: float) -> void:
 	var w := u.world
+	if u.has_status(Status.BROKEN):
+		return
 	if not awake:
 		if w.nearest_targetable_player(u.position, ENEMY_WAKE) != null:
 			wake(u)

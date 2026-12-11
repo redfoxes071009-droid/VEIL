@@ -50,6 +50,52 @@ func _run() -> void:
 	await _shot(dir, "05_gacha")
 	await _go(SceneManager.DISPATCH_SCENE)
 	await _shot(dir, "06_dispatch")
+	# 무기미도식 육성 화면들
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3
+	for i in 9:
+		Growth.roll_engram(SaveManager, rng, 0.6)
+	SaveManager.char_state(&"j").break = 1
+	SaveManager.char_state(&"j").shards = 24
+	var es := Growth.engrams(SaveManager)
+	Growth.equip(SaveManager, &"j", 0, es[0].uid)
+	Growth.equip(SaveManager, &"j", 1, es[1].uid)
+	Growth.add_trust(SaveManager, &"j", 47)
+	await _go(SceneManager.CHARACTER_SCENE)
+	cs = get_tree().current_scene
+	cs._select_tab(4)
+	cs._engram_slot = 2
+	cs.refresh()
+	await _shot(dir, "04b_character_engram")
+	cs._select_tab(2)
+	await _shot(dir, "04c_character_sync")
+	cs._select_tab(3)
+	await _shot(dir, "04d_character_skill_up")
+	cs._select_tab(5)
+	await _shot(dir, "04e_character_trust")
+	await _go(SceneManager.INVENTORY_SCENE)
+	await _shot(dir, "06b_inventory")
+	for c in ["1-1", "1-2", "1-3", "1-4", "1-5", "2-1", "2-2", "2-3", "2-4", "2-5", "2-6"]:
+		SaveManager.data.story.cleared.append(c)
+	for c in ["R1-1", "R1-2", "R1-3", "R2-1", "R2-2", "R3-1"]:
+		SaveManager.data.story.read.append(c)
+	SaveManager.clear_stage("RC-1", 3)
+	SaveManager.record_crisis(9400)
+	await _go(SceneManager.OPS_SCENE)
+	await _shot(dir, "06c_ops_hub")
+	var ops := get_tree().current_scene
+	ops.mode = "resource"
+	ops._rebuild()
+	await _shot(dir, "06d_ops_resource")
+	ops.mode = "crisis"
+	ops._rebuild()
+	await _shot(dir, "06e_ops_crisis")
+	ops.mode = ""
+	var lob_check := DailyCheck.new()
+	get_tree().current_scene.add_child(lob_check)
+	await _shot(dir, "06f_daily_check")
+	lob_check._pick(int(DailyCheck.today_scene()[2]))
+	await _shot(dir, "06g_daily_check_answer")
 	await _go(SceneManager.STORY_SCENE)
 	await _shot(dir, "07_story")
 	var story := get_tree().current_scene

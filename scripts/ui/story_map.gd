@@ -108,7 +108,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif _settings:
 			pass
 		else:
-			SceneManager.change_scene(SceneManager.LOBBY_SCENE)
+			SceneManager.change_scene(SceneManager.OPS_SCENE)
 	elif not popup.visible and event is InputEventKey and event.pressed:
 		if event.keycode == KEY_PAGEDOWN:
 			_jump_part(1)
@@ -197,7 +197,7 @@ func _build() -> void:
 	var h: Dictionary = layout.hotspots
 	var icons := _rect(h["아이콘 / 뒤로 · 엠블럼 · 메뉴"])
 	var third := icons.size.x / 3.0
-	_hotspot("BackButton", Rect2(icons.position, Vector2(third, icons.size.y)), func(): SceneManager.change_scene(SceneManager.LOBBY_SCENE), "MENU_TO_LOBBY")
+	_hotspot("BackButton", Rect2(icons.position, Vector2(third, icons.size.y)), func(): SceneManager.change_scene(SceneManager.OPS_SCENE), "MENU_BACK")
 	_hotspot("EmblemButton", Rect2(icons.position + Vector2(third, 0), Vector2(third, icons.size.y)), func(): SceneManager.change_scene(SceneManager.LOBBY_SCENE), "MENU_TO_LOBBY")
 	_hotspot("MenuButton", Rect2(icons.position + Vector2(third * 2, 0), Vector2(third, icons.size.y)), _open_settings, "MENU_SETTINGS")
 	var arrows := _rect(h["좌우 버튼"])

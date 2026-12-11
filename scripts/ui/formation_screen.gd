@@ -15,7 +15,7 @@ func _ready() -> void:
 
 
 func go_back() -> void:
-	SceneManager.change_scene(SceneManager.STORY_SCENE)
+	SceneManager.change_scene(SceneManager.OPS_SCENE if OpsDefs.is_ops(SceneManager.battle_stage) else SceneManager.STORY_SCENE)
 
 
 func _build_content(c: Control) -> void:
@@ -72,7 +72,7 @@ func refresh() -> void:
 	for id in SaveManager.party_order():
 		_cards.add_child(_card(id, id == leader))
 		var s := SaveManager.char_state(id)
-		total += Progression.combat_power(Progression.load_character(id), int(s.level), int(s.break))
+		total += Growth.power(SaveManager, id)
 	var d := StageDefs.get_def(SceneManager.battle_stage)
 	_info.text = tr("FORM_POWER") % [OfflineContent._num(total), int(d.get("rec_level", 1))]
 
@@ -128,7 +128,7 @@ func _card(id: StringName, leader: bool) -> Control:
 	nm.add_child(ElementIcon.make(int(d.element), 34))
 	v.add_child(nm)
 	v.add_child(UiStyle.label("Lv.%d  ·  %s  ·  %s" % [int(s.level), tr(d.role_key()), UiStyle.stars(d.rank)], 16, Color("#E6E8EB")))
-	v.add_child(UiStyle.label(tr("FORM_CARD_POWER") % OfflineContent._num(Progression.combat_power(d, int(s.level), int(s.break))), 15, ScreenBase.ACCENT))
+	v.add_child(UiStyle.label(tr("FORM_CARD_POWER") % OfflineContent._num(Growth.power(SaveManager, id)), 15, ScreenBase.ACCENT))
 	for ch in v.get_children():
 		ch.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(v)

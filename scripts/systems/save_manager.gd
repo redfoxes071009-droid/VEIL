@@ -247,6 +247,13 @@ func party_levels() -> Dictionary:
 	return out
 
 
+func party_mods() -> Dictionary:
+	var out := {}
+	for id in Progression.ROSTER:
+		out[String(id)] = Growth.mods(self, id)
+	return out
+
+
 func add_shards(id: StringName, n: int, commit: bool = true) -> void:
 	var s := char_state(id)
 	s.shards = int(s.shards) + n
@@ -284,6 +291,8 @@ func break_through(id: StringName) -> String:
 	s.shards = int(s.shards) - cost
 	s.break = b + 1
 	Missions.track(self, "break", 1)
+	if s.break >= Progression.MAX_BREAK:
+		Growth.grant_exclusive(self, id)
 	_commit()
 	return ""
 
@@ -296,6 +305,8 @@ func start_stage(stage_id: String) -> bool:
 
 ## 전투 클리어. stars: 이번 전투의 별 (1~3, 최고 기록만 남김)
 func clear_stage(stage_id: String, stars: int = 1) -> Dictionary:
+	if OpsDefs.is_ops(stage_id):
+		return clear_ops(stage_id, stars)
 	var first: bool = not (stage_id in data.story.cleared)
 	var reward := stage_reward(stage_id)
 	if first:
@@ -306,6 +317,15 @@ func clear_stage(stage_id: String, stars: int = 1) -> Dictionary:
 	var best := int(data.story.stars.get(stage_id, 0))
 	if stars > best:
 		data.story.stars[stage_id] = clampi(stars, 1, 3)
+	# 출전 캐릭터 신뢰도 + 각인 드롭 (보스는 확정)
+	for id in Progression.ROSTER:
+		Growth.add_trust(self, id, Growth.TRUST_BATTLE)
+	var d := StageDefs.get_def(stage_id)
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	if StageDefs.is_boss(stage_id) or rng.randf() < 0.35:
+		var e := Growth.roll_engram(self, rng, clampf((float(d.get("rec_level", 30)) - 30.0) / 50.0, 0.0, 1.0))
+		reward["engram"] = e.uid
 	grant(reward)
 	Missions.track(self, "battle", 1)
 	if StageDefs.is_boss(stage_id):
@@ -313,6 +333,72 @@ func clear_stage(stage_id: String, stars: int = 1) -> Dictionary:
 	reward["first_clear"] = first
 	reward["stars"] = stars
 	return reward
+
+
+## 자원 구역 · 위기 대응 클리어 (별만 기록, 첫 클리어 보너스 없음)
+func clear_ops(code: String, stars: int) -> Dictionary:
+	var o := OpsDefs.state(self)
+	if code == OpsDefs.CRISIS:
+		return {"stars": stars}
+	if stars > int(o.stars.get(code, 0)):
+		o.stars[code] = clampi(stars, 1, 3)
+	for id in Progression.ROSTER:
+		Growth.add_trust(self, id, Growth.TRUST_BATTLE)
+	var r := _grant_ops(OpsDefs.reward(self, code))
+	Missions.track(self, "battle", 1)
+	r["stars"] = stars
+	r["first_clear"] = false
+	return r
+
+
+## 위기 대응 점수 기록 (주간 최고만). 새 최고면 true
+func record_crisis(score: int) -> bool:
+	var o := OpsDefs.state(self)
+	Missions.track(self, "battle", 1)
+	if score > int(o.best):
+		o.best = score
+		save_game()
+		return true
+	return false
+
+
+## 위기 대응 점수 단계 보상 받기
+func claim_crisis(i: int) -> Dictionary:
+	if not OpsDefs.crisis_claimable(self, i):
+		return {}
+	OpsDefs.state(self).claimed.append(i)
+	return _grant_ops(OpsDefs.CRISIS_TIERS[i][1].duplicate(true))
+
+
+## engram_rolls 를 실제 각인으로 굴리고 나머지를 지급. 받은 각인 uid 들은 "engrams" 로
+func _grant_ops(r: Dictionary) -> Dictionary:
+	var out := r.duplicate(true)
+	var n := int(out.get("engram_rolls", 0))
+	var q: float = out.get("engram_quality", 0.5)
+	out.erase("engram_rolls")
+	out.erase("engram_quality")
+	if n > 0:
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		var uids := []
+		for i in n:
+			uids.append(Growth.roll_engram(self, rng, q).uid)
+		out["engrams"] = uids
+	grant(out)
+	return out
+
+
+static func _merge_reward(into: Dictionary, r: Dictionary) -> void:
+	for k in r:
+		if r[k] is int or r[k] is float:
+			into[k] = into.get(k, 0) + r[k]
+		elif r[k] is Array:
+			into[k] = into.get(k, []) + r[k]
+		elif r[k] is Dictionary:
+			var sub: Dictionary = into.get(k, {})
+			for k2 in r[k]:
+				sub[k2] = int(sub.get(k2, 0)) + int(r[k][k2])
+			into[k] = sub
 
 
 ## 스테이지 기본 보상 (첫 클리어 보너스 제외).
@@ -325,6 +411,17 @@ static func stage_reward(stage_id: String) -> Dictionary:
 func sweep(stage_id: String, times: int) -> Dictionary:
 	if StageDefs.stars(self, stage_id) < 3:
 		return {"error": "stars"}
+	if stage_id == OpsDefs.CRISIS:
+		return {"error": "stars"}
+	if OpsDefs.is_ops(stage_id):
+		if not spend("energy", int(StageDefs.get_def(stage_id).energy) * times):
+			return {"error": "energy"}
+		var all := {}
+		for i in times:
+			_merge_reward(all, _grant_ops(OpsDefs.reward(self, stage_id)))
+		Missions.track(self, "battle", times)
+		Missions.track(self, "sweep", times)
+		return all
 	var cost := int(StageDefs.get_def(stage_id).get("energy", STAGE_ENERGY)) * times
 	if not spend("energy", cost):
 		return {"error": "energy"}

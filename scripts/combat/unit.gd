@@ -71,11 +71,38 @@ func setup_character(d: CharacterData, lvl: int, w: CombatWorld) -> void:
 	kit = SkillKit.create(self)
 
 
+var skill_dmg := 0.0          ## 스킬 · 궁극기 피해 보너스 (Growth)
+var break_dmg := 0.0          ## 격파 중인 적에게 주는 피해 보너스 (Growth)
+
+
+## 각인 · 스킬 강화 · 동조 · 신뢰도 보너스 적용
+func apply_mods(m: Dictionary) -> void:
+	if m.is_empty():
+		return
+	max_hp *= 1.0 + float(m.get("hp_pct", 0.0))
+	hp = max_hp
+	base_atk *= 1.0 + float(m.get("atk_pct", 0.0))
+	base_def *= 1.0 + float(m.get("def_pct", 0.0))
+	crit_rate += float(m.get("crit_rate", 0.0))
+	crit_dmg += float(m.get("crit_dmg", 0.0))
+	skill_dmg = float(m.get("skill_dmg", 0.0))
+	break_dmg = float(m.get("break_dmg", 0.0))
+
+
+## 코어 (정예 · 보스): 코어가 남아 있으면 받는 피해가 줄고, 스킬로 모두 깨면 격파(행동 불가 · 받는 피해 증가)
+var cores_max := 0
+var cores := 0
+var core_cd := 0.0
+var ult_window := 0.0          ## 궁극기 직후: 코어를 2개씩 깸
+
+
 func setup_enemy(kind: StringName, w: CombatWorld) -> void:
 	world = w
 	team = Team.ENEMY
 	enemy_kind = kind
 	var e: Dictionary = EnemyDefs.get_def(kind)
+	cores_max = int(e.get("cores", 0))
+	cores = cores_max
 	display_name = tr(e.name_key)
 	element = e.element
 	max_hp = e.hp
@@ -116,7 +143,7 @@ func _sum(table: Dictionary) -> float:
 
 
 func move_speed() -> float:
-	if has_status(Status.ROOT):
+	if has_status(Status.ROOT) or has_status(Status.BROKEN):
 		return 0.0
 	return base_move * maxf(0.2, 1.0 + _sum(Status.MOVE))
 
@@ -230,6 +257,8 @@ func use_ult(aim: Vector2 = Vector2.INF) -> bool:
 	if not can_use_ult():
 		return false
 	var ok := kit.use_ult(_aim_or_default(aim))
+	if ok:
+		ult_window = 2.0
 	if ok and world:
 		world.sfx("ult", -2.0)
 	if ok:
@@ -247,7 +276,7 @@ func _aim_or_default(aim: Vector2) -> Vector2:
 
 
 func try_basic_attack() -> void:
-	if attack_cd > 0.0 or target == null or not target.alive:
+	if attack_cd > 0.0 or target == null or not target.alive or has_status(Status.BROKEN):
 		return
 	if position.distance_to(target.position) > attack_range() + target.radius:
 		return
@@ -274,6 +303,10 @@ func tick(delta: float) -> void:
 		return
 	skill_cd = maxf(0.0, skill_cd - delta)
 	ult_cd = maxf(0.0, ult_cd - delta)
+	core_cd = maxf(0.0, core_cd - delta)
+	ult_window = maxf(0.0, ult_window - delta)
+	if cores_max > 0 and cores <= 0 and not has_status(Status.BROKEN):
+		cores = cores_max      # 격파가 끝나면 코어 재생
 	attack_cd = maxf(0.0, attack_cd - delta)
 	for s in statuses.keys():
 		statuses[s]["t"] -= delta
@@ -339,6 +372,7 @@ func _draw() -> void:
 	else:
 		_draw_enemy(r)
 		_hp_bar(r * 1.3 + 4.0, Color("#E5484D"))
+		_draw_cores(r * 1.3 + 9.0)
 	if has_status(Status.ROOT):
 		draw_arc(Vector2(0, r), r, 0, TAU, 12, Color("#9D7BFF"), 1.0)
 	if has_status(Status.BLIND):
@@ -402,3 +436,20 @@ func _draw_enemy(r: float) -> void:
 			draw_line(Vector2(0, r * 0.2), Vector2(gun * fx, r * 0.05), Color("#D0D4DA"), 1.5)
 			if kind == "bite_sniper" and target:
 				draw_line(Vector2(gun * fx, r * 0.05), target.position - position, Color(1, 0.3, 0.3, 0.18), 1.0)
+
+
+
+## 체력 막대 위 코어 마름모 (주황: 남은 코어 · 어두움: 깨진 코어), 격파 중에는 보라 「BREAK」
+func _draw_cores(above: float) -> void:
+	if cores_max <= 0:
+		return
+	if has_status(Status.BROKEN):
+		var a := 0.6 + 0.4 * sin(Time.get_ticks_msec() / 90.0)
+		draw_string(ThemeDB.fallback_font, Vector2(-11, -above + 1), "BREAK", HORIZONTAL_ALIGNMENT_LEFT, -1, 6, Color(0.75, 0.55, 1.0, a))
+		return
+	var w := 5.0
+	var x0 := -(cores_max - 1) * w * 0.5
+	for i in cores_max:
+		var c := Vector2(x0 + i * w, -above)
+		var pts := PackedVector2Array([c + Vector2(0, -2.2), c + Vector2(1.8, 0), c + Vector2(0, 2.2), c + Vector2(-1.8, 0)])
+		draw_colored_polygon(pts, Color("#FF9A2E") if i < cores else Color(0.25, 0.25, 0.28))

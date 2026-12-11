@@ -19,6 +19,7 @@ var _settings: Control
 var _menu: PopupMenu
 var _mail_dot: Control
 var signin: SigninPopup
+var check: DailyCheck
 ## 테스트 · 캡처에서 출석 창을 끄기 위한 값
 static var show_signin_disabled := false
 
@@ -43,9 +44,22 @@ func _ready() -> void:
 		add_child(signin)
 		signin.closed.connect(func():
 			signin = null
+			_daily_check())
+	else:
+		_daily_check.call_deferred()
+
+
+## 출석 → 일일 상태 점검 → 처음 안내 순서로
+func _daily_check() -> void:
+	if is_inside_tree() and DailyCheck.available() and not show_signin_disabled:
+		check = DailyCheck.new()
+		check.name = "DailyCheck"
+		add_child(check)
+		check.closed.connect(func():
+			check = null
 			_tutorial())
 	else:
-		_tutorial.call_deferred()
+		_tutorial()
 
 
 func _tutorial() -> void:
@@ -96,7 +110,7 @@ func _build() -> void:
 	_mail_dot.name = "MailDot"
 
 	var go := func(path: String) -> Callable: return func(): SceneManager.change_scene(path)
-	hotspots.Story.pressed.connect(go.call(SceneManager.STORY_SCENE))
+	hotspots.Story.pressed.connect(go.call(SceneManager.OPS_SCENE))
 	hotspots.Character.pressed.connect(go.call(SceneManager.CHARACTER_SCENE))
 	hotspots.Gacha.pressed.connect(go.call(SceneManager.GACHA_SCENE))
 	hotspots.Shop.pressed.connect(go.call(SceneManager.SHOP_SCENE))

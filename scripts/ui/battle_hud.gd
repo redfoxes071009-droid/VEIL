@@ -237,7 +237,9 @@ func _process(_delta: float) -> void:
 	_stars[1].add_theme_color_override("font_color", UiStyle.TEXT_MUTED if down else UiStyle.TEXT_PRIMARY)
 	if _boss_bar and world.boss:
 		UiStyle.set_bar(_boss_bar, world.boss.hp_ratio())
-		_boss_label.text = "%s   %d%%" % [world.boss.display_name, int(ceil(world.boss.hp_ratio() * 100.0))]
+		var b := world.boss
+		var core_txt := "BREAK" if b.has_status(Status.BROKEN) else "◆".repeat(b.cores) + "◇".repeat(b.cores_max - b.cores)
+		_boss_label.text = "%s   %d%%   %s" % [b.display_name, int(ceil(b.hp_ratio() * 100.0)), core_txt]
 
 
 func show_message(key: String) -> void:

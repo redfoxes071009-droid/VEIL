@@ -57,7 +57,9 @@ const MAPS := [{"obstacles": [[180, 40, 40, 90], [180, 230, 40, 90], [360, 140, 
 
 
 static func get_def(code: String) -> Dictionary:
-	return STAGES.get(code, {})
+	if STAGES.has(code):
+		return STAGES[code]
+	return OpsDefs.get_def(code)
 
 
 static func is_battle(code: String) -> bool:
@@ -71,6 +73,8 @@ static func is_boss(code: String) -> bool:
 static func is_cleared(save: Node, code: String) -> bool:
 	if not save.is_loaded():
 		return false
+	if OpsDefs.is_ops(code):
+		return OpsDefs.stars(save, code) > 0
 	if is_battle(code):
 		return code in save.data.story.cleared
 	return code in save.data.story.get("read", [])
@@ -130,6 +134,8 @@ static func battle_count(part: String = "") -> int:
 static func stars(save: Node, code: String) -> int:
 	if not save.is_loaded():
 		return 0
+	if OpsDefs.is_ops(code):
+		return OpsDefs.stars(save, code)
 	if not is_battle(code) or not is_cleared(save, code):
 		return 0
 	return int(save.data.story.get("stars", {}).get(code, 1))
@@ -138,4 +144,4 @@ static func stars(save: Node, code: String) -> int:
 static func type_key(code: String) -> String:
 	if is_boss(code):
 		return "STAGE_TYPE_BOSS"
-	return {"main": "STAGE_TYPE_MAIN", "sub": "STAGE_TYPE_SUB", "record": "STAGE_TYPE_RECORD"}[get_def(code).type]
+	return {"main": "STAGE_TYPE_MAIN", "sub": "STAGE_TYPE_SUB", "record": "STAGE_TYPE_RECORD", "resource": "OPS_TYPE_RESOURCE", "crisis": "OPS_TYPE_CRISIS"}[get_def(code).type]

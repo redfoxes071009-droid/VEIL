@@ -15,6 +15,7 @@ const SPRINT := &"sprint"              ## 페이즈 질주 중 (포털 게이지
 const HASTE := &"haste"                ## 질주 버프: 이속 +20% 공속 +15%
 const RESIST_DOWN := &"resist_down"    ## 내성 감소: 받는 피해 +20%
 const DODGE := &"dodge"                ## 회피 무적
+const BROKEN := &"broken"              ## 코어 격파: 행동 불가, 받는 피해 증가 (무기미도의 코어 브레이크)
 
 const MOVE := {SLOW: -0.20, TWIN_SPEARS: 0.15, LIGHTSPEED: 0.30, HASTE: 0.20}
 const ATTACK_SPEED := {TWIN_SPEARS: 0.20, HASTE: 0.15}

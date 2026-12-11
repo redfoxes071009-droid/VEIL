@@ -31,6 +31,11 @@ var exit_rect := Rect2(606, 150, 26, 60)
 var rng := RandomNumberGenerator.new()
 var boss: Unit                   ## 보스 스테이지의 보스 (HUD 체력 막대)
 var elapsed := 0.0               ## 전투 경과 시간 (별 조건)
+var hard_limit := 0.0            ## 0보다 크면 이 시간이 지나면 전투 종료 (위기 대응)
+var boss_damage := 0.0           ## 보스에게 준 피해 합 (위기 대응 점수)
+var breaks := 0                  ## 이번 전투에서 격파한 횟수
+## 캐릭터별 육성 보너스 (Growth.mods). setup_stage 전에 넣으면 적용됩니다.
+var mods := {}
 var _astar: AStarGrid2D
 const CELL := 8.0
 const PATH_MARGIN := 7.0
@@ -53,6 +58,7 @@ const DEFAULT_ENEMIES := [["bite_mutant", 270, 150], ["bite_mutant", 285, 200], 
 
 func setup_stage(levels: Dictionary, seed_value: int = 0, stage: Dictionary = {}, order_in: Array = []) -> void:
 	rng.seed = seed_value if seed_value != 0 else randi()
+	hard_limit = float(stage.get("hard_limit", 0.0))
 	apply_map(int(stage.get("map", 0)))
 	var spawn := Vector2(140, 180)   # 왼쪽 HUD 카드에 가리지 않게
 	var order: Array[StringName] = [&"j", &"ra", &"stage", &"phase"]
@@ -62,6 +68,7 @@ func setup_stage(levels: Dictionary, seed_value: int = 0, stage: Dictionary = {}
 		var d := Progression.load_character(order[i])
 		var u := Unit.new()
 		u.setup_character(d, levels.get(order[i], Progression.START_LEVEL), self)
+		u.apply_mods(mods.get(String(order[i]), {}))
 		u.position = spawn + [Vector2(0, 0), Vector2(16, -14), Vector2(-14, 16), Vector2(-10, -18)][i]
 		if i == 0:
 			u.controlled = true
@@ -189,6 +196,10 @@ func simulate(delta: float) -> void:
 	if state != State.RUNNING:
 		return
 	elapsed += delta
+	if hard_limit > 0.0 and elapsed >= hard_limit:
+		message.emit("MSG_TIME_UP")
+		_finish(false)
+		return
 	for u in units:
 		u.tick(delta)
 	_separate()
@@ -325,7 +336,15 @@ func deal_damage(src: Unit, dst: Unit, mult: float, opts: Dictionary = {}) -> fl
 		crit = true
 		dmg *= 1.0 + src.crit_dmg / 100.0
 	dmg *= rng.randf_range(0.95, 1.05)
+	if src.team == Unit.Team.PLAYER and opts.get("skill", false):
+		dmg *= 1.0 + src.skill_dmg
+	if dst.cores_max > 0:
+		dmg *= _core_hit(src, dst, opts)
+		if dst.has_status(Status.BROKEN):
+			dmg *= 1.0 + src.break_dmg
 	var dealt := dst.take_damage(dmg)
+	if dst == boss and src and src.team == Unit.Team.PLAYER:
+		boss_damage += maxf(dealt, 0.0)
 	if dealt <= 0.0:
 		return 0.0
 	if src.team == Unit.Team.PLAYER and not opts.get("no_contam", false):
@@ -340,6 +359,33 @@ func deal_damage(src: Unit, dst: Unit, mult: float, opts: Dictionary = {}) -> fl
 	spawn_fx(&"text", dst.position + Vector2(rng.randf_range(-4, 4), -14),
 		{"text": str(int(dealt)) + ("!" if crit else ""), "color": col, "size": 9 if crit else 7})
 	return dealt
+
+
+# ---------- 코어 격파 ----------
+const CORE_ARMOR := 0.6        ## 코어가 남아 있을 때 받는 피해 배율
+const BREAK_TAKEN := 1.5       ## 격파 중 받는 피해 배율
+const BREAK_TIME := 5.0
+const BREAK_TIME_BOSS := 4.0
+
+## 스킬(궁극기 포함) 피해가 코어를 깹니다. 같은 적은 0.5초에 한 번. 피해 배율을 돌려줍니다.
+func _core_hit(src: Unit, dst: Unit, opts: Dictionary) -> float:
+	if dst.has_status(Status.BROKEN):
+		return BREAK_TAKEN
+	if dst.cores > 0 and opts.get("skill", false) and src.team == Unit.Team.PLAYER and dst.core_cd <= 0.0:
+		var n := 2 if src.ult_window > 0.0 else 1
+		dst.cores = maxi(0, dst.cores - n)
+		dst.core_cd = 0.5
+		spawn_fx(&"text", dst.position + Vector2(0, -24), {"text": "CORE -%d" % n, "color": Color("#FF9A2E"), "size": 7})
+		if dst.cores <= 0:
+			var boss_unit: bool = EnemyDefs.get_def(dst.enemy_kind).get("boss", false)
+			dst.add_status(Status.BROKEN, BREAK_TIME_BOSS if boss_unit else BREAK_TIME)
+			spawn_fx(&"burst", dst.position, {"radius": dst.radius * 2.5, "color": Color("#B98CFF")})
+			spawn_fx(&"text", dst.position + Vector2(0, -30), {"text": "BREAK!", "color": Color("#C9A2FF"), "size": 10})
+			message.emit("MSG_CORE_BREAK")
+			sfx("ult", -10.0)
+			breaks += 1
+			return BREAK_TAKEN
+	return CORE_ARMOR if dst.cores > 0 else 1.0
 
 
 # ---------- 이동·지형 ----------

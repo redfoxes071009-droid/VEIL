@@ -46,6 +46,30 @@ func _build_content(c: Control) -> void:
 		var s := SaveManager.char_state(id)
 		grid.add_child(_item("%s %s" % [d.display_name, tr("CUR_SHARD")], str(int(s.shards)), d.portrait, null, "INV_SHARD_DESC"))
 
+	# 각인 (무기미도의 낙인) — 희귀도 · 레벨 순 칩 목록
+	var list: Array = Growth.engrams(SaveManager).duplicate()
+	list.sort_custom(func(a, b): return int(a.rarity) * 100 + int(a.lv) > int(b.rarity) * 100 + int(b.lv))
+	v.add_child(UiStyle.label(tr("ENGRAM") + "   " + tr("ENGRAM_COUNT") % list.size(), 20, UiStyle.TEXT_PRIMARY, true))
+	if list.is_empty():
+		v.add_child(UiStyle.label("ENGRAM_NONE", 15, UiStyle.TEXT_MUTED))
+		return
+	var eg := GridContainer.new()
+	eg.name = "Engrams"
+	eg.columns = 6
+	eg.add_theme_constant_override("h_separation", 10)
+	eg.add_theme_constant_override("v_separation", 10)
+	v.add_child(eg)
+	for e in list.slice(0, 18):
+		var ecol := Color(Growth.SETS[e.set].color) if e.get("owner_only", "") == "" else Color("#FF6B7A")
+		var chip := ScreenBase.card(ecol, 10)
+		chip.custom_minimum_size = Vector2(272, 0)
+		var h := Growth.holder(SaveManager, e.uid)
+		var who := "" if h == "" else "\n" + tr("ENGRAM_WORN_BY") % Progression.load_character(StringName(h)).display_name
+		chip.add_child(UiStyle.label("%s %s  Lv.%d\n%s%s" % ["★".repeat(int(e.rarity)), Growth.engram_name(e), int(e.lv), Growth.main_text(e), who], 13, Color("#E6E8EB")))
+		eg.add_child(chip)
+	if list.size() > 18:
+		v.add_child(UiStyle.label("+%d" % (list.size() - 18), 14, UiStyle.TEXT_MUTED))
+
 
 func _item(title: String, amount: String, portrait: Texture2D, box: Texture2D, desc_key: String) -> Control:
 	var p := ScreenBase.card(ScreenBase.PURPLE, 14)

@@ -108,9 +108,28 @@ func test_full_flow() -> void:
 		check_eq(_current().scene_file_path, path, "열림: " + path.get_file())
 	await _go(sm.LOBBY_SCENE)
 	lobby = _current()
+	# 일일 상태 점검 (출석 다음에 뜸)
+	await wait_frames(2)
+	check(lobby.check != null, "출석 후 로비: 일일 상태 점검 창")
+	if lobby.check:
+		var who := StringName(DailyCheck.today_scene()[0])
+		var t0 := Growth.trust(save, who)
+		var right := int(DailyCheck.today_scene()[2])
+		lobby.check.find_child("Choice_%d" % right, true, false).pressed.emit()
+		check_eq(Growth.trust(save, who), t0 + DailyCheck.GOOD, "알맞은 반응: 신뢰도 +5")
+		check(not DailyCheck.available(), "상태 점검은 하루 한 번")
+		check_eq(DailyCheck.answer(0), 0, "두 번째 반응은 무효")
+		lobby.check.find_child("CheckOk", true, false).pressed.emit()
+		await wait_frames(2)
 	lobby.hotspots.Story.pressed.emit()
 	await sm.scene_change_finished
-	check_eq(_current().scene_file_path, sm.STORY_SCENE, "로비 스토리 카드 → 스토리 맵")
+	check_eq(_current().scene_file_path, sm.OPS_SCENE, "로비 스토리 카드 → 작전")
+	var ops := _current()
+	check(ops.find_child("HubStory", true, false) != null and ops.find_child("HubCrisis", true, false) != null, "작전: 카드 3장")
+	check(ops.find_child("HubResource", true, false).disabled, "자원 구역: 1-3 전엔 잠김")
+	ops.find_child("HubStory", true, false).pressed.emit()
+	await sm.scene_change_finished
+	check_eq(_current().scene_file_path, sm.STORY_SCENE, "작전 → 메인 스토리 → 스토리 맵")
 	await _go(sm.LOBBY_SCENE)
 	_current()._on_menu(0)
 	await sm.scene_change_finished
@@ -126,7 +145,7 @@ func test_full_flow() -> void:
 		await wait_frames(3)
 		if sm.is_busy():
 			await sm.scene_change_finished
-		check_eq(_current().name, &"Lobby", "Esc → 로비: %s" % p.get_file())
+		check_eq(_current().name, &"Ops" if p == sm.STORY_SCENE else &"Lobby", "Esc → 뒤로: %s" % p.get_file())
 
 	# 우편 → 크리스탈 → 모집
 	var crystal0: int = save.get_currency("crystal")

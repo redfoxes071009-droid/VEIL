@@ -109,6 +109,8 @@ func test_j_ult_roots_center_and_enters_stealth() -> void:
 	var w := _world()
 	var j := w.leader
 	var e := _enemy(w, &"bite_brute")
+	e.max_hp = 1000000.0   # 코어 격파 피해 증가로 한 방에 쓰러지지 않게
+	e.hp = e.max_hp
 	j.position = e.position - Vector2(60, 0)
 	j.contamination = 100.0
 	j.use_ult(e.position)
