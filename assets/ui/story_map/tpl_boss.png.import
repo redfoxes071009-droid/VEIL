@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dx7q261ky0xaj"
-path="res://.godot/imported/node_S1-1.png-f99bd3b3aac3d3cf1faf13fe4ca87b54.ctex"
+uid="uid://bd6pua2u7lddm"
+path="res://.godot/imported/tpl_boss.png-af4624a778578fe2a74aeae217efd476.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/story_map/node_S1-1.png"
-dest_files=["res://.godot/imported/node_S1-1.png-f99bd3b3aac3d3cf1faf13fe4ca87b54.ctex"]
+source_file="res://assets/ui/story_map/tpl_boss.png"
+dest_files=["res://.godot/imported/tpl_boss.png-af4624a778578fe2a74aeae217efd476.ctex"]
 
 [params]
 

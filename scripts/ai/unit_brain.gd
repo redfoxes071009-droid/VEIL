@@ -77,14 +77,9 @@ func _advance_objective(u: Unit, delta: float) -> void:
 		_path_to(u, w.exit_rect.get_center(), delta)
 
 
-## 임시 경로: 1구역과 2구역 사이 통로(x 235, y 180)를 지나 목표로 이동.
-## 맵이 늘어나면 NavigationRegion2D + NavigationAgent2D 로 교체합니다.
+## 목표로 이동 (길찾기는 CombatWorld 가 담당).
 func _path_to(u: Unit, goal: Vector2, delta: float) -> void:
-	var gate := Vector2(235, 180)
-	if u.position.x < gate.x - 4.0 and goal.x > gate.x:
-		u.move_toward_point(gate, delta)
-	else:
-		u.move_toward_point(goal, delta)
+	u.move_toward_point(goal, delta)   # 장애물은 CombatWorld.next_waypoint(격자 길찾기)가 돌아갑니다
 
 
 # ---------- 적 (BITE) ----------
@@ -112,6 +107,32 @@ func _think_enemy(u: Unit, delta: float) -> void:
 	elif d > u.attack_range() + u.target.radius - 1.0:
 		u.move_toward_point(u.target.position, delta)
 	u.try_basic_attack()
+	if e.has("slam"):
+		_boss_slam(u, e.slam, delta)
+
+
+## 보스 광역기: 일정 간격으로 범위를 예고(붉은 원)한 뒤 그 안의 아군에게 피해.
+var _slam_t := 4.0
+var _slam_wind := -1.0
+var _slam_at := Vector2.ZERO
+
+func _boss_slam(u: Unit, s: Dictionary, delta: float) -> void:
+	var w := u.world
+	if _slam_wind >= 0.0:
+		_slam_wind -= delta
+		if _slam_wind < 0.0:
+			for a in w.party:
+				if a.is_targetable() and a.position.distance_to(_slam_at) <= float(s.radius) + a.radius:
+					w.deal_damage(u, a, float(s.mult), {"skill": true})
+			w.spawn_fx(&"burst", _slam_at, {"radius": float(s.radius), "color": Color("#FF4D5E")})
+		return
+	_slam_t -= delta
+	if _slam_t <= 0.0 and u.target:
+		_slam_t = float(s.interval)
+		_slam_wind = float(s.windup)
+		_slam_at = u.target.position if s.get("ranged", false) else u.position
+		w.spawn_fx(&"ring", _slam_at, {"radius": float(s.radius) * 0.5, "color": Color("#FF4D5E")})
+		w.spawn_fx(&"warn", _slam_at, {"radius": float(s.radius), "color": Color("#FF4D5E"), "life": float(s.windup)})
 
 
 ## 같은 무리의 적을 함께 깨웁니다.

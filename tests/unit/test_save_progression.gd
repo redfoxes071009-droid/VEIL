@@ -157,7 +157,14 @@ func test_dispatch_and_mail() -> void:
 
 func test_story_stage_defs() -> void:
 	var s := _make()
-	check_eq(StageDefs.STAGES.size(), 7, "스토리 맵 노드 7개")
+	check_eq(StageDefs.STAGES.size(), 34, "장막 A 노드 34개 (P1 · 01 · 02)")
+	check_eq(StageDefs.battle_count(), 26, "전투 스테이지 26개")
+	check_eq(StageDefs.battle_count("P1"), 8, "P1 전투 8개")
+	check_eq(StageDefs.part_of("2-6"), "01", "2-6은 파트 01")
+	check(StageDefs.is_boss("1-5") and StageDefs.is_boss("3-6"), "보스 스테이지 표시")
+	for code in StageDefs.STAGES:
+		for req in StageDefs.STAGES[code].unlock:
+			check(StageDefs.STAGES.has(req), "해금 조건 %s → %s 존재" % [code, req])
 	check(not StageDefs.is_battle("R1-1"), "R1-1 기록 노드는 전투 없음")
 	check(StageDefs.is_unlocked(s, "1-1"), "1-1 처음부터 열림")
 	check(not StageDefs.is_unlocked(s, "1-2"), "1-2 잠김")
@@ -172,6 +179,83 @@ func test_story_stage_defs() -> void:
 	check_eq(s.get_currency("credit"), c0 + int(12000 * 1.6), "S1-2 크레딧 지급")
 	check(StageDefs.is_unlocked(s, "S1-3"), "S1-2 클리어 → S1-3 해금")
 	check_eq(StageDefs.cleared_count(s), 1, "진행 수 1")
+	# 기록 열람 → 다음 노드 해금
+	s.clear_stage("1-1")
+	s.clear_stage("1-2", 3)
+	check(not StageDefs.is_unlocked(s, "1-3"), "1-3: R1-2 열람 전 잠김")
+	var cr0: int = s.get_currency("crystal")
+	check(s.read_record("R1-2"), "R1-2 열람")
+	check_eq(s.get_currency("crystal"), cr0 + 50, "첫 열람 크리스탈 50")
+	check(not s.read_record("R1-2"), "두 번째 열람은 보상 없음")
+	check(StageDefs.is_unlocked(s, "1-3"), "R1-2 열람 → 1-3 해금")
+	# 별 · 소탕
+	check_eq(StageDefs.stars(s, "1-2"), 3, "1-2 별 3개")
+	check_eq(StageDefs.stars(s, "1-1"), 1, "1-1 별 1개")
+	check_eq(s.sweep("1-1", 1).get("error", ""), "stars", "별 3개 아니면 소탕 불가")
+	var e1: int = s.get_currency("energy")
+	var c1: int = s.get_currency("credit")
+	var sw: Dictionary = s.sweep("1-2", 3)
+	check(not sw.has("error"), "1-2 소탕 3회")
+	check_eq(s.get_currency("energy"), e1 - 30, "소탕 에너지 10×3")
+	check_eq(s.get_currency("credit"), c1 + int(12000 * 1.3) * 3, "소탕 보상 ×3")
+	s.clear_stage("1-2", 1)
+	check_eq(StageDefs.stars(s, "1-2"), 3, "최고 별 기록 유지")
+	_done(s)
+
+
+func test_missions_signin_base() -> void:
+	var s := _make()
+	var day0: int = s.now()
+	# 일일 임무
+	var dm: Dictionary = Missions.DAILY[1]   # 전투 3회
+	check(not Missions.is_done(s, dm), "전투 임무 시작 0")
+	s.clear_stage("1-1")
+	s.clear_stage("1-1")
+	check_eq(Missions.progress(s, dm), 2, "전투 2회 기록")
+	check_eq(Missions.claim(s, dm), "not_done", "미완료는 못 받음")
+	s.clear_stage("1-1")
+	check_eq(Missions.claim(s, dm), "", "완료 후 받기")
+	check_eq(Missions.claim(s, dm), "claimed", "중복 수령 불가")
+	check_eq(Missions.points(s), 20, "활동 포인트 20")
+	# 출석
+	check(Missions.signin_available(s), "오늘 출석 가능")
+	var cr: int = s.get_currency("crystal")
+	var r: Dictionary = Missions.signin_claim(s)
+	check_eq(int(r.get("crystal", 0)), 100, "1일차 크리스탈 100")
+	check_eq(s.get_currency("crystal"), cr + 100, "출석 보상 지급")
+	check(not Missions.signin_available(s), "하루 한 번")
+	check(Missions.is_done(s, Missions.DAILY[0]), "출석 → 일일 출석 임무 완료")
+	# 다음 날 → 일일 초기화
+	s.clock = func() -> int: return day0 + 86400
+	check(Missions.signin_available(s), "다음 날 다시 출석")
+	check_eq(Missions.progress(s, dm), 0, "다음 날 일일 임무 초기화")
+	check_eq(Missions.points(s), 0, "활동 포인트 초기화")
+	# 업적
+	var a: Dictionary = Missions.ACHIEVEMENTS[0]
+	check_eq(Missions.progress(s, a), 1, "업적: 클리어 1")
+	# 건설
+	s.clock = func() -> int: return day0
+	BaseFacilities.state(s, "factory")
+	s.clock = func() -> int: return day0 + 3600 * 2
+	check(is_equal_approx(BaseFacilities.stored(s, "factory"), 6000.0), "제작소 2시간 = 크레딧 6000")
+	var c0: int = s.get_currency("credit")
+	check_eq(BaseFacilities.collect(s, "factory"), 6000, "수령 6000")
+	check_eq(s.get_currency("credit"), c0 + 6000, "크레딧 지급")
+	s.clock = func() -> int: return day0 + 3600 * 40
+	check(is_equal_approx(BaseFacilities.stored(s, "factory"), 3000.0 * 12.0), "12시간 상한")
+	check_eq(BaseFacilities.rate(s, "intel"), 0.0, "정보실은 배치 없으면 0")
+	BaseFacilities.assign(s, "intel", "ra")
+	check(BaseFacilities.rate(s, "intel") > 0.0, "정보실 배치 → 생산")
+	BaseFacilities.assign(s, "lab", "ra")
+	check_eq(BaseFacilities.state(s, "intel").char, "", "다른 시설로 옮기면 원래 시설 해제")
+	check(is_equal_approx(BaseFacilities.rate(s, "lab"), 4.0 * 1.1), "속성 불일치 +10%")
+	BaseFacilities.assign(s, "lab", "j")
+	check(is_equal_approx(BaseFacilities.rate(s, "lab"), 4.0 * 1.3), "공허 J 연구실 +30%")
+	s.data.currency.credit = 10
+	check_eq(BaseFacilities.upgrade(s, "power"), "credit", "크레딧 부족 업그레이드 불가")
+	s.data.currency.credit = 200000
+	check_eq(BaseFacilities.upgrade(s, "power"), "", "발전소 Lv.2")
+	check_eq(BaseFacilities.total_level(s), 5, "시설 레벨 합 5")
 	_done(s)
 
 

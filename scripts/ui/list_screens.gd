@@ -34,7 +34,7 @@ func _build_background() -> void:
 
 func _build_content(c: Control) -> void:
 	var scroll := ScrollContainer.new()
-	scroll.size = Vector2(1100 if kind == "event" else 1400, 900)
+	scroll.size = Vector2(1100 if kind == "event" else 1400, 840)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	c.add_child(scroll)
 	_list = UiStyle.vbox(12)
@@ -50,7 +50,7 @@ func refresh() -> void:
 
 
 func _row(title: String, sub: String, right: Control = null) -> PanelContainer:
-	var p := UiStyle.panel(Color(UiStyle.BG_PANEL, 0.92), UiStyle.LINE_DEFAULT, 20)
+	var p := ScreenBase.card()
 	var h := UiStyle.hbox(24)
 	var col := UiStyle.vbox(6)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -66,8 +66,7 @@ func _row(title: String, sub: String, right: Control = null) -> PanelContainer:
 
 
 func _action(text: String, enabled: bool, cb: Callable, primary := true) -> Button:
-	var b := UiStyle.button(text, primary, 18)
-	b.custom_minimum_size = Vector2(220, 56)
+	var b := ScreenBase.action_button(text, primary, 18, 220)
 	b.disabled = not enabled
 	b.pressed.connect(cb)
 	return b

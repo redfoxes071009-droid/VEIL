@@ -115,6 +115,7 @@ static func dispatch_collect(save: Node, mission: Dictionary) -> String:
 	if dispatch_remaining(save, mission.id) > 0:
 		return "running"
 	save.data.dispatch.erase(mission.id)
+	Missions.track(save, "dispatch", 1)
 	save.grant(mission.reward)
 	return ""
 

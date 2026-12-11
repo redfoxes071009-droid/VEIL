@@ -29,6 +29,11 @@ var terminal_pos := Vector2(430, 80)
 var terminal_done := false
 var exit_rect := Rect2(606, 150, 26, 60)
 var rng := RandomNumberGenerator.new()
+var boss: Unit                   ## 보스 스테이지의 보스 (HUD 체력 막대)
+var elapsed := 0.0               ## 전투 경과 시간 (별 조건)
+var _astar: AStarGrid2D
+const CELL := 8.0
+const PATH_MARGIN := 7.0
 
 
 func _ready() -> void:
@@ -48,7 +53,7 @@ const DEFAULT_ENEMIES := [["bite_mutant", 270, 150], ["bite_mutant", 285, 200], 
 
 func setup_stage(levels: Dictionary, seed_value: int = 0, stage: Dictionary = {}) -> void:
 	rng.seed = seed_value if seed_value != 0 else randi()
-	obstacles = [Rect2(180, 40, 40, 90), Rect2(180, 230, 40, 90), Rect2(360, 140, 50, 30), Rect2(500, 250, 60, 30)]
+	apply_map(int(stage.get("map", 0)))
 	var spawn := Vector2(60, 180)
 	var order: Array[StringName] = [&"j", &"ra", &"stage", &"phase"]
 	for i in order.size():
@@ -66,6 +71,8 @@ func setup_stage(levels: Dictionary, seed_value: int = 0, stage: Dictionary = {}
 	var list: Array = stage.get("enemies", DEFAULT_ENEMIES)
 	for e in list:
 		var u := _spawn_enemy(StringName(e[0]), Vector2(e[1], e[2]))
+		if EnemyDefs.get_def(u.enemy_kind).get("boss", false):
+			boss = u
 		if mult != 1.0:
 			u.max_hp = u.max_hp * mult
 			u.hp = u.max_hp
@@ -82,6 +89,62 @@ func _spawn_enemy(kind: StringName, p: Vector2) -> Unit:
 	return e
 
 
+## 전투 맵 배치 (StageDefs.MAPS): 장애물 · 단말 · 출구, 길찾기 격자.
+func apply_map(index: int) -> void:
+	var m: Dictionary = StageDefs.MAPS[clampi(index, 0, StageDefs.MAPS.size() - 1)]
+	obstacles.clear()
+	for o in m.obstacles:
+		obstacles.append(Rect2(o[0], o[1], o[2], o[3]))
+	terminal_pos = Vector2(m.terminal[0], m.terminal[1])
+	exit_rect = Rect2(m.exit[0], m.exit[1], m.exit[2], m.exit[3])
+	_astar = AStarGrid2D.new()
+	_astar.region = Rect2i(0, 0, int(SIZE.x / CELL), int(SIZE.y / CELL))
+	_astar.cell_size = Vector2(CELL, CELL)
+	_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_astar.update()
+	for r in obstacles:
+		var g := r.grow(PATH_MARGIN)
+		for cx in range(int(g.position.x / CELL), int(ceil(g.end.x / CELL))):
+			for cy in range(int(g.position.y / CELL), int(ceil(g.end.y / CELL))):
+				if _astar.is_in_boundsv(Vector2i(cx, cy)):
+					_astar.set_point_solid(Vector2i(cx, cy))
+
+
+## 장애물에 막히면 길찾기로 다음 경유점을, 아니면 목표를 그대로 돌려줍니다.
+func next_waypoint(from: Vector2, to: Vector2) -> Vector2:
+	if _astar == null or _segment_clear(from, to):
+		return to
+	var a := _cell(from)
+	var b := _cell(to)
+	if _astar.is_point_solid(b) or _astar.is_point_solid(a):
+		return to
+	var path := _astar.get_point_path(a, b)
+	for i in range(1, path.size()):
+		var wp: Vector2 = path[i] + Vector2(CELL, CELL) * 0.5
+		if not _segment_clear(from, wp) and i > 1:
+			return path[i - 1] + Vector2(CELL, CELL) * 0.5
+	return to if path.size() <= 1 else path[mini(path.size() - 1, 1)] + Vector2(CELL, CELL) * 0.5
+
+
+func _cell(p: Vector2) -> Vector2i:
+	return Vector2i(clampi(int(p.x / CELL), 0, int(SIZE.x / CELL) - 1), clampi(int(p.y / CELL), 0, int(SIZE.y / CELL) - 1))
+
+
+func _segment_clear(a: Vector2, b: Vector2) -> bool:
+	for r in obstacles:
+		var g := r.grow(PATH_MARGIN - 2)
+		if g.has_point(a) or g.has_point(b):
+			if g.has_point(b):
+				return false
+			continue
+		if Geometry2D.segment_intersects_segment(a, b, g.position, Vector2(g.end.x, g.position.y)) != null \
+				or Geometry2D.segment_intersects_segment(a, b, g.position, Vector2(g.position.x, g.end.y)) != null \
+				or Geometry2D.segment_intersects_segment(a, b, g.end, Vector2(g.end.x, g.position.y)) != null \
+				or Geometry2D.segment_intersects_segment(a, b, g.end, Vector2(g.position.x, g.end.y)) != null:
+			return false
+	return true
+
+
 func _add_unit(u: Unit) -> void:
 	units.append(u)
 	add_child(u)
@@ -91,6 +154,7 @@ func _add_unit(u: Unit) -> void:
 func simulate(delta: float) -> void:
 	if state != State.RUNNING:
 		return
+	elapsed += delta
 	for u in units:
 		u.tick(delta)
 	_separate()

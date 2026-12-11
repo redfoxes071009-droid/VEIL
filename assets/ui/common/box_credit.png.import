@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c0onas80pdm1d"
-path="res://.godot/imported/node_S1-2.png-2a5b7a82b4351636e902d7586fb4c4f2.ctex"
+uid="uid://bu30xxl6vx8jl"
+path="res://.godot/imported/box_credit.png-e1c372d4905e3ffc44f51c768b154a83.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/story_map/node_S1-2.png"
-dest_files=["res://.godot/imported/node_S1-2.png-2a5b7a82b4351636e902d7586fb4c4f2.ctex"]
+source_file="res://assets/ui/common/box_credit.png"
+dest_files=["res://.godot/imported/box_credit.png-e1c372d4905e3ffc44f51c768b154a83.ctex"]
 
 [params]
 

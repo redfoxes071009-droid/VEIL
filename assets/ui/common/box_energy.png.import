@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bou5w0gbpk616"
-path="res://.godot/imported/node_R1-2.png-4b2c19558ba4d295fd6bb0d6015b5ebe.ctex"
+uid="uid://c76t7brxu8jqf"
+path="res://.godot/imported/box_energy.png-381f84a633726298de34788df566e8c7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/story_map/node_R1-2.png"
-dest_files=["res://.godot/imported/node_R1-2.png-4b2c19558ba4d295fd6bb0d6015b5ebe.ctex"]
+source_file="res://assets/ui/common/box_energy.png"
+dest_files=["res://.godot/imported/box_energy.png-381f84a633726298de34788df566e8c7.ctex"]
 
 [params]
 

@@ -19,6 +19,46 @@ const DEFS := {
 		"speed": 36.0, "range": 16.0, "interval": 1.6, "radius": 9.0, "color": Color("#8E1B4D"),
 		"style": "melee",
 	},
+	&"bite_sniper": {
+		"name_key": "ENEMY_SNIPER", "element": 1, "hp": 5200.0, "atk": 430.0, "def": 180.0,
+		"speed": 38.0, "range": 140.0, "interval": 2.4, "radius": 5.0, "color": Color("#F1C40F"),
+		"style": "ranged", "keep_distance": 115.0,
+	},
+	&"bite_shield": {
+		"name_key": "ENEMY_SHIELD", "element": 2, "hp": 24000.0, "atk": 250.0, "def": 1500.0,
+		"speed": 30.0, "range": 14.0, "interval": 1.4, "radius": 8.0, "color": Color("#5D6D7E"),
+		"style": "melee",
+	},
+	&"mutant_stalker": {
+		"name_key": "ENEMY_STALKER", "element": 0, "hp": 7200.0, "atk": 300.0, "def": 250.0,
+		"speed": 78.0, "range": 12.0, "interval": 0.8, "radius": 6.0, "color": Color("#9B59B6"),
+		"style": "melee",
+	},
+	# ---- 보스 (HUD 상단 체력 막대 · 광역기 slam)
+	&"boss_retriever": {
+		"name_key": "ENEMY_BOSS_RETRIEVER", "element": 1, "hp": 110000.0, "atk": 560.0, "def": 900.0,
+		"speed": 40.0, "range": 18.0, "interval": 1.3, "radius": 12.0, "color": Color("#B03A2E"),
+		"style": "melee", "boss": true,
+		"slam": {"interval": 7.0, "windup": 1.1, "radius": 42.0, "mult": 2.2},
+	},
+	&"boss_collapsed": {
+		"name_key": "ENEMY_BOSS_COLLAPSED", "element": 0, "hp": 180000.0, "atk": 640.0, "def": 700.0,
+		"speed": 46.0, "range": 20.0, "interval": 1.1, "radius": 14.0, "color": Color("#6C3483"),
+		"style": "melee", "boss": true,
+		"slam": {"interval": 6.0, "windup": 1.0, "radius": 50.0, "mult": 2.4},
+	},
+	&"boss_needle": {
+		"name_key": "ENEMY_BOSS_NEEDLE", "element": 1, "hp": 90000.0, "atk": 620.0, "def": 400.0,
+		"speed": 40.0, "range": 160.0, "interval": 2.0, "radius": 10.0, "color": Color("#D4AC0D"),
+		"style": "ranged", "keep_distance": 130.0, "boss": true,
+		"slam": {"interval": 8.0, "windup": 1.4, "radius": 34.0, "mult": 2.6, "ranged": true},
+	},
+	&"boss_director": {
+		"name_key": "ENEMY_BOSS_DIRECTOR", "element": 2, "hp": 240000.0, "atk": 600.0, "def": 1000.0,
+		"speed": 36.0, "range": 110.0, "interval": 1.5, "radius": 12.0, "color": Color("#1F618D"),
+		"style": "ranged", "keep_distance": 90.0, "boss": true,
+		"slam": {"interval": 6.5, "windup": 1.2, "radius": 46.0, "mult": 2.3, "ranged": true},
+	},
 }
 
 

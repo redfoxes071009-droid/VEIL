@@ -294,7 +294,8 @@ func move_dir(dir: Vector2, delta: float) -> void:
 
 func move_toward_point(p: Vector2, delta: float, stop_dist: float = 2.0) -> void:
 	if position.distance_to(p) > stop_dist:
-		move_dir(p - position, delta)
+		var wp: Vector2 = world.next_waypoint(position, p) if world else p
+		move_dir(wp - position, delta)
 
 
 # ---------- 그리기 (임시 픽셀 도형) ----------

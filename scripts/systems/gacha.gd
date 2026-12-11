@@ -44,5 +44,6 @@ static func pull(save: Node, count: int, rng: RandomNumberGenerator) -> Array[Di
 		else:
 			reward.credit += res.credit
 		out.append(res)
+	Missions.track(save, "gacha", count)
 	save.grant(reward)
 	return out

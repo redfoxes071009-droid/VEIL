@@ -8,6 +8,10 @@ var life := 0.35
 var _t := 0.0
 
 
+func _ready() -> void:
+	life = float(params.get("life", life))
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	if kind == &"text":
@@ -29,6 +33,9 @@ func _draw() -> void:
 			draw_arc(dir * 6.0, 6.0, dir.angle() - 1.0, dir.angle() + 1.0, 6, c, 1.5)
 		&"beam":
 			draw_line(Vector2.ZERO, params.to - position, c, params.get("width", 2.0))
+		&"warn":
+			draw_circle(Vector2.ZERO, params.radius, Color(c, 0.12 + 0.18 * (_t / life)))
+			draw_arc(Vector2.ZERO, params.radius, 0, TAU, 32, Color(c, 0.9), 1.0)
 		&"ring":
 			draw_arc(Vector2.ZERO, params.radius * (1.0 + _t), 0, TAU, 24, c, 1.0)
 		&"burst":

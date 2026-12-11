@@ -270,3 +270,146 @@ GACHA_RESULT_OK,확인,OK
 CHAR_COSTUME,의상,Costume
 CHAR_COSTUME_SOON,의상 기능은 아직 준비 중입니다.,Costumes are not available yet.
 CHAR_SWITCH,캐릭터 바꾸기,Switch Character
+STAGE_TYPE_BOSS,보스,BOSS
+STORY_ZONE_RUINS,붕괴 구역 · 야간,The Ruins · Night
+STORY_ZONE_ROUTE,BITE 수송 경로 · 새벽,BITE Transport Route · Dawn
+STORY_ZONE_DEPOT,중계 창고 · 새벽,Relay Depot · Dawn
+STORY_ZONE_BOUNDARY,오염 경계선 · 심야,Contamination Line · Midnight
+STORY_ZONE_WARD,제7 연구구역 · 격리 병동,Sector 7 · Quarantine Ward
+STORY_ZONE_LIFT,봉인 승강기 · 지하,Sealed Lift · Underground
+STORY_ZONE_ARCHIVE,지하 아카이브 · 시각 불명,Underground Archive · Time Unknown
+STORY_ZONE_VAULT,큐브 보관고 · 신호 왜곡,Cube Vault · Signal Distortion
+STORY_TIME,시간,TIME
+STORY_ZONE_TAG,ZONE : RESTRICTED,ZONE : RESTRICTED
+STORY_READ,기록 열람,Read Record
+STORY_READ_DONE,열람 완료,Read
+STORY_DONE_TAG,완료,DONE
+STAGE_R1_3_TITLE,R1-3  06:00 · 큐브의 좌표,R1-3  06:00 · Coordinates of the Cube
+STAGE_R1_3_DESC,"[기록 재생] 회수반장의 단말에서 빼낸 데이터가 풀린다. 큐브의 다음 행선지는 '제7 연구구역'. 페이즈가 말한다. ""여긴 지도에 없는 곳이야.""","[Record] The data pulled from the retrieval chief's terminal decrypts. The Cube's next destination: 'Sector 7'. Phase: ""That place isn't on any map."""
+STAGE_1_3_TITLE,1-3  수송 경로 추적,1-3  Tracking the Convoy
+STAGE_1_3_DESC,기록 속 수송 경로를 따라간다. 경로 곳곳에 BITE 검문 병력이 배치되어 있다.,Follow the transport route from the records. BITE checkpoints line the way.
+STAGE_1_4_TITLE,1-4  중계 창고,1-4  The Relay Depot
+STAGE_1_4_DESC,큐브가 잠시 머물렀던 중계 창고. 열린 컨테이너에서 탈출한 변이체가 창고 안을 배회한다.,The depot where the Cube was held. Mutants that escaped from open containers roam inside.
+STAGE_1_5_TITLE,1-5  회수반장,1-5  The Retrieval Chief
+STAGE_1_5_DESC,[보스] 창고 출구를 BITE 회수반장이 막아선다. 그의 단말에 큐브의 다음 행선지가 남아 있다.,[BOSS] The BITE retrieval chief blocks the exit. His terminal holds the Cube's next destination.
+STAGE_R2_1_TITLE,R2-1  02:00 · 오염 경계선,R2-1  02:00 · The Contamination Line
+STAGE_R2_1_DESC,"[기록 재생] 제7 연구구역 외곽. 계측기의 오염 수치가 경계선을 넘는 순간 치솟는다. 라가 앞장선다. ""내 뒤에서 떨어지지 마.""","[Record] Outside Sector 7. Contamination readings spike the moment the line is crossed. Ra takes point: ""Stay behind me."""
+STAGE_2_1_TITLE,2-1  경계 돌파,2-1  Breaching the Line
+STAGE_2_1_DESC,오염 경계선 안쪽으로 진입한다. 변이가 진행된 추적자들이 빠르게 다가온다.,Push past the contamination line. Advanced-stage stalkers close in fast.
+STAGE_2_2_TITLE,2-2  감시탑 무력화,2-2  Blinding the Watchtowers
+STAGE_2_2_DESC,연구구역을 둘러싼 감시탑에 BITE 저격수가 배치되어 있다. 사거리 밖에서 노리는 적을 먼저 처리하라.,BITE snipers man the towers around the sector. Take out the long-range shooters first.
+STAGE_2_3_TITLE,2-3  격리 병동,2-3  The Quarantine Ward
+STAGE_2_3_DESC,방패병이 지키는 격리 병동. 병동 단말에 실험체 명단이 저장되어 있다.,A ward guarded by shield troopers. Its terminal stores the list of subjects.
+STAGE_R2_2_TITLE,R2-2  03:20 · 실험체 일지,R2-2  03:20 · A Subject's Journal
+STAGE_R2_2_DESC,[기록 재생] 명단 마지막 장에 손으로 쓴 일지가 끼워져 있다. '3단계를 넘으면 더는 내가 아니게 된다고 했다. 오늘 수치는 2.9.',[Record] A handwritten journal is tucked into the last page of the list. 'They said past stage three I won't be me anymore. Today's reading: 2.9.'
+STAGE_2_4_TITLE,2-4  폐기 구역,2-4  The Disposal Zone
+STAGE_2_4_DESC,실패한 실험체가 버려지는 폐기 구역. 일지의 주인을 찾아야 한다.,Where failed subjects are discarded. Find the journal's owner.
+STAGE_2_5_TITLE,2-5  봉인 승강기,2-5  The Sealed Lift
+STAGE_2_5_DESC,지하로 내려가는 유일한 승강기. 스테이지가 봉인을 푸는 동안 사방에서 병력이 몰려온다.,The only lift underground. Troops converge while Stage cracks the seal.
+STAGE_2_6_TITLE,2-6  붕괴체,2-6  The Collapsed
+STAGE_2_6_DESC,[보스] 승강기 아래에서 3단계를 넘어선 실험체가 기다린다. 일지의 주인이었던 것.,[BOSS] Below the lift waits a subject past stage three. What was once the journal's owner.
+STAGE_R3_1_TITLE,R3-1  ??:?? · 장막의 이면,R3-1  ??:?? · Behind the Veil
+STAGE_R3_1_DESC,[기록 재생] 지하에서는 시계가 멈춘다. 큐브 주변에서 측정되는 왜곡 신호가 모든 기록을 흐린다. J는 처음으로 '장막'이라는 이름을 입에 올린다.,"[Record] Clocks stop underground. A distortion signal around the Cube blurs every record. For the first time, J says the word 'Veil'."
+STAGE_3_1_TITLE,3-1  지하 아카이브,3-1  The Underground Archive
+STAGE_3_1_DESC,BITE의 실험 기록이 모인 지하 아카이브. 경비가 삼엄하다.,The archive of BITE's experiments. Heavily guarded.
+STAGE_3_2_TITLE,3-2  보안 프로토콜,3-2  Security Protocol
+STAGE_3_2_DESC,아카이브의 보안 프로토콜이 작동했다. 저격 포대가 통로를 겨눈다.,The archive's security protocol is live. Sniper posts cover the corridors.
+STAGE_3_3_TITLE,3-3  역추적,3-3  Backtrace
+STAGE_3_3_DESC,스테이지가 큐브 반출 기록을 역추적한다. 해킹이 끝날 때까지 버텨라.,Stage backtraces the Cube export logs. Hold out until the hack completes.
+STAGE_R3_2_TITLE,R3-2  --:-- · 연구소장의 메시지,R3-2  --:-- · The Director's Message
+STAGE_R3_2_DESC,"[기록 재생] 역추적 끝에 남겨진 영상 메시지. ""큐브를 쫓는 자들에게. 장막을 걷으면, 그 뒤를 감당할 수 있겠나?""","[Record] A video message waits at the end of the trace. ""To those chasing the Cube. If you lift the Veil, can you bear what lies behind it?"""
+STAGE_3_4_TITLE,3-4  보관고 입구,3-4  The Vault Gate
+STAGE_3_4_DESC,큐브 보관고로 이어지는 입구. 방패병 대열이 길을 막는다.,The gate to the Cube vault. A line of shield troopers bars the way.
+STAGE_3_5_TITLE,3-5  최종 방어선,3-5  The Last Line
+STAGE_3_5_DESC,보관고 앞 최종 방어선. BITE의 정예 병력이 총동원되었다.,The last line before the vault. BITE's elite forces are all here.
+STAGE_3_6_TITLE,3-6  연구소장,3-6  The Director
+STAGE_3_6_DESC,"[보스] 텅 빈 보관고 한가운데, 연구소장이 기다리고 있다. 큐브는 이미 이곳에 없다.","[BOSS] In the middle of an empty vault, the Director waits. The Cube is already gone."
+STAGE_R3_3_TITLE,R3-3  · 다음 장막,R3-3  · The Next Veil
+STAGE_R3_3_DESC,[기록 재생] 연구소장의 단말에 마지막 반출 기록이 남아 있다. 수신처 '장막 B'. J의 팀은 다시 다크웹 의뢰 게시판을 연다. — 장막 A 끝.,[Record] The Director's terminal holds one last export log. Destination: 'Veil B'. J's team opens the dark web board again. — End of Veil A.
+STAGE_S2_1_TITLE,S2-1  보급로 확보,S2-1  Secure the Supply Line
+STAGE_S2_1_DESC,서브 의뢰: 연구구역으로 들어가는 보급로의 사수 부대를 정리하라.,Side job: clear the gunner squad on the supply line into the sector.
+STAGE_S2_2_TITLE,S2-2  추적자 무리,S2-2  The Stalker Pack
+STAGE_S2_2_DESC,서브 의뢰: 격리 병동을 빠져나간 추적자 무리를 처리하라. 빠르고 끈질기다.,Side job: hunt the stalker pack that escaped the ward. Fast and relentless.
+STAGE_S2_3_TITLE,S2-3  현상금: 바늘,S2-3  Bounty: The Needle
+STAGE_S2_3_DESC,서브 의뢰 [현상금]: '바늘'이라 불리는 BITE 저격수 대장. 맞으면 아프다.,Side job [BOUNTY]: the BITE sniper captain called 'The Needle'. It hurts when she hits.
+STAGE_S3_1_TITLE,S3-1  탈출로 확보,S3-1  Secure the Escape
+STAGE_S3_1_DESC,서브 의뢰: 아카이브에서 지상으로 나가는 탈출로를 미리 확보하라.,Side job: secure an escape route from the archive to the surface.
+STAGE_S3_2_TITLE,S3-2  데이터 사냥,S3-2  Data Hunt
+STAGE_S3_2_DESC,서브 의뢰: 아카이브 깊은 곳의 실험 데이터를 회수하라. 다크웹에서 비싸게 팔린다.,Side job: recover experiment data deep in the archive. It sells well on the dark web.
+STAGE_S3_3_TITLE,S3-3  현상금: 회수반 잔당,S3-3  Bounty: The Remnants
+STAGE_S3_3_DESC,서브 의뢰 [현상금]: 회수반장의 복수를 다짐한 잔당이 다시 모였다. 최고 난도.,Side job [BOUNTY]: the retrieval squad's remnants regroup for revenge. Hardest difficulty.
+ENEMY_SNIPER,BITE 저격수,BITE Sniper
+ENEMY_SHIELD,BITE 방패병,BITE Shield Trooper
+ENEMY_STALKER,변이 추적자,Mutant Stalker
+ENEMY_BOSS_RETRIEVER,회수반장 크레인,Retrieval Chief Crane
+ENEMY_BOSS_COLLAPSED,붕괴체,The Collapsed
+ENEMY_BOSS_NEEDLE,저격수 대장 '바늘',Sniper Captain 'Needle'
+ENEMY_BOSS_DIRECTOR,연구소장,The Director
+LOBBY_MISSION,임무,Missions
+LOBBY_INVENTORY,창고,Storage
+MENU_BACK,뒤로,Back
+STORY_FIRST_PART,첫 번째 파트입니다.,This is the first part.
+MISSION_TAB_DAILY,일일,Daily
+MISSION_TAB_WEEKLY,주간,Weekly
+MISSION_TAB_ACHIEVE,업적,Achievements
+MISSION_CLAIM_ALL,모두 받기,Claim All
+MISSION_CLAIMED_N,보상 %d개를 받았습니다.,Claimed %d rewards.
+MISSION_NONE,받을 보상이 없습니다.,Nothing to claim.
+MISSION_GO,이동,Go
+MISSION_IN_PROGRESS,진행 중,In Progress
+MISSION_POINTS,활동 +%d,Activity +%d
+MISSION_ACTIVITY,오늘의 활동 포인트  %d,Today's Activity  %d
+MISSION_ACTIVITY_HINT,일일 임무 보상을 받으면 활동 포인트가 쌓입니다. 매일 0시에 초기화.,Claiming daily missions builds activity points. Resets daily at midnight.
+MISSION_D_LOGIN,출석 체크 %d회,Check in %d time
+MISSION_D_BATTLE,전투 %d회 클리어 (소탕 포함),Clear %d battles (sweeps count)
+MISSION_D_LEVELUP,캐릭터 레벨업 %d회,Level up a character %d time
+MISSION_D_GACHA,모집 %d회,Recruit %d time
+MISSION_D_BASE,건설 시설에서 %d회 수령,Collect from the base %d time
+MISSION_D_DISPATCH,파견임무 %d회 완료,Complete %d dispatch
+MISSION_W_BATTLE,전투 %d회 클리어,Clear %d battles
+MISSION_W_BOSS,보스 스테이지 %d회 클리어,Clear %d boss stages
+MISSION_W_SWEEP,소탕 %d회,Sweep %d times
+MISSION_W_GACHA,모집 %d회,Recruit %d times
+MISSION_W_DISPATCH,파견임무 %d회 완료,Complete %d dispatches
+MISSION_A_CLEAR,스토리 전투 스테이지 %d개 클리어,Clear %d story battle stages
+MISSION_A_STAR,별 3개 스테이지 %d개,%d three-star stages
+MISSION_A_BOSS,보스 스테이지 %d개 클리어,Clear %d boss stages
+MISSION_A_PLAYER_LV,계정 레벨 %d 달성,Reach account level %d
+MISSION_A_CHAR_LV,캐릭터 레벨 %d 달성,Raise a character to level %d
+MISSION_A_BREAK,캐릭터 돌파 %d회,Break through a character %d time
+MISSION_A_PULLS,누적 모집 %d회,Recruit %d times in total
+MISSION_A_BASE,건설 시설 레벨 합계 %d,Total base facility level %d
+SIGNIN_TITLE,출석 체크,Daily Check-in
+SIGNIN_HINT,"하루에 한 번, 7일 주기로 보상을 받습니다. 조각은 돌파가 가장 낮은 캐릭터에게 들어갑니다.",Once a day on a 7-day cycle. Shards go to the character with the lowest breakthrough.
+SIGNIN_DAY,%d일차,Day %d
+SIGNIN_CLAIM,오늘 보상 받기,Claim Today
+BASE_POWER,발전소,Power Plant
+BASE_POWER_DESC,은신처의 전력을 만들어 에너지를 충전합니다. 전도 속성 캐릭터가 효율이 좋습니다.,Generates power and charges Energy. Conduct characters work best here.
+BASE_FACTORY,제작소,Workshop
+BASE_FACTORY_DESC,의뢰용 장비를 만들어 팔아 크레딧을 법니다. 광휘 속성 캐릭터가 효율이 좋습니다.,Builds gear for jobs and sells it for Credits. Radiance characters work best here.
+BASE_LAB,연구실,Lab
+BASE_LAB_DESC,다크웹에 흘러나온 큐브 데이터를 분석해 크리스탈을 얻습니다. 공허 속성 캐릭터가 효율이 좋습니다.,Analyzes leaked Cube data for Crystals. Void characters work best here.
+BASE_INTEL,정보실,Intel Room
+BASE_INTEL_DESC,배치한 캐릭터가 정보를 모아 자신의 조각을 만듭니다.,The assigned character gathers intel and produces their own shards.
+BASE_HINT,"시설은 게임을 꺼도 최대 12시간분까지 생산합니다. 캐릭터를 배치하면 생산량이 오르고, 속성이 맞으면 더 오릅니다.","Facilities produce up to 12 hours' worth even while the game is closed. Assign characters to boost output, more if the element matches."
+BASE_COLLECT_ALL,모두 수령,Collect All
+BASE_COLLECT,수령,Collect
+BASE_COLLECTED_N,%d개 시설에서 수령했습니다.,Collected from %d facilities.
+BASE_NOTHING,아직 쌓인 것이 없습니다.,Nothing to collect yet.
+BASE_GOT,%s %s 수령,Collected %s %s
+BASE_RATE,시간당 %s %s,%s %s per hour
+BASE_ASSIGN,배치 캐릭터 (다시 누르면 해제),Assigned (press again to remove)
+BASE_NO_CHAR,배치된 캐릭터 없음,No one assigned
+BASE_INTEL_NEED,캐릭터를 배치해야 작동합니다.,Needs an assigned character.
+BASE_BONUS_MATCH,속성 일치  생산 +30%,Element match  Output +30%
+BASE_BONUS_ANY,배치 보너스  생산 +10%,Assigned  Output +10%
+BASE_UPGRADE,업그레이드  크레딧 %s,Upgrade  %s Credits
+BASE_MAX,최대 레벨,Max Level
+INV_EXP,계정 경험치 %d / %d,Account EXP %d / %d
+INV_CLEARED,스토리 전투 %d / %d,Story battles %d / %d
+INV_PULLS,누적 모집 %d회,Total recruits %d
+INV_ITEMS,보유 물품,Items
+INV_CREDIT_DESC,레벨업 · 건설 업그레이드에 쓰는 기본 재화.,Basic currency for level-ups and base upgrades.
+INV_CRYSTAL_DESC,모집에 쓰는 재화. 첫 클리어 · 임무 · 출석 · 연구실에서 얻습니다.,"Used to recruit. From first clears, missions, check-ins and the Lab."
+INV_ENERGY_DESC,전투 출격과 소탕에 씁니다. 6분마다 1씩 회복.,Spent to deploy and sweep. Recovers 1 every 6 minutes.
+INV_SHARD_DESC,같은 캐릭터의 돌파에 씁니다.,Used for that character's breakthrough.

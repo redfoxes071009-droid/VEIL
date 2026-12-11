@@ -18,6 +18,9 @@ var fields := {}          ## 이름 → Label
 var _settings: Control
 var _menu: PopupMenu
 var _mail_dot: Control
+var signin: SigninPopup
+## 테스트 · 캡처에서 출석 창을 끄기 위한 값
+static var show_signin_disabled := false
 
 
 func _ready() -> void:
@@ -34,6 +37,11 @@ func _ready() -> void:
 	t.timeout.connect(refresh)
 	add_child(t)
 	refresh()
+	if SaveManager.is_loaded() and Missions.signin_available(SaveManager) and not show_signin_disabled:
+		signin = SigninPopup.new()
+		signin.name = "Signin"
+		add_child(signin)
+		signin.closed.connect(func(): signin = null)
 
 
 func _build() -> void:
@@ -91,7 +99,7 @@ func _build() -> void:
 	for k in ["CreditPlus", "EnergyPlus", "CrystalPlus"]:
 		hotspots[k].pressed.connect(go.call(SceneManager.SHOP_SCENE))
 	hotspots.Community.pressed.connect(_info.bind("LOBBY_COMMUNITY", "COMMUNITY_OFFLINE"))
-	hotspots.Construction.pressed.connect(_info.bind("LOBBY_CONSTRUCTION", "LOBBY_CONSTRUCTION_SOON"))
+	hotspots.Construction.pressed.connect(go.call(SceneManager.BASE_SCENE))
 	hotspots.Settings.pressed.connect(_open_settings)
 	hotspots.Menu.pressed.connect(_open_menu)
 	var tips := {"Story": "LOBBY_STORY", "Character": "LOBBY_CHARACTER", "Construction": "LOBBY_CONSTRUCTION",
@@ -105,7 +113,10 @@ func _build() -> void:
 	# 오른쪽 위 메뉴(≡): 로비 그림에 카드가 없는 화면들
 	_menu = PopupMenu.new()
 	_menu.name = "LobbyMenu"
+	_menu.add_item("LOBBY_MISSION", 2)
+	_menu.add_item("LOBBY_INVENTORY", 3)
 	_menu.add_item("LOBBY_BATTLEPASS", 0)
+	_menu.add_item("MENU_SETTINGS", 4)
 	_menu.add_item("LOBBY_TO_TITLE", 1)
 	_menu.add_theme_font_override("font", UiStyle.FONT_BODY_BOLD)
 	_menu.add_theme_font_size_override("font_size", 20)
@@ -236,6 +247,9 @@ func _on_menu(id: int) -> void:
 	match id:
 		0: SceneManager.change_scene(SceneManager.BATTLEPASS_SCENE)
 		1: SceneManager.change_scene(SceneManager.TITLE_SCENE)
+		2: SceneManager.change_scene(SceneManager.MISSION_SCENE)
+		3: SceneManager.change_scene(SceneManager.INVENTORY_SCENE)
+		4: _open_settings()
 
 
 func _open_settings() -> void:

@@ -43,12 +43,15 @@ static func default_data(t: int, uid: String) -> Dictionary:
 		"energy_t": t,
 		"characters": chars,
 		"lobby_char": "j",
-		"story": {"cleared": []},
+		"story": {"cleared": [], "read": [], "stars": {}},
 		"gacha": {"pity": 0, "total": 0},
 		"battlepass": {"xp": 0, "claimed": []},
 		"dispatch": {},
 		"mail_claimed": [],
 		"shop": {"daily_day": -1},
+		"missions": {},
+		"base": {},
+		"tutorial": [],
 	}
 
 
@@ -126,6 +129,12 @@ func _migrate(d: Dictionary) -> Dictionary:
 	for id in Progression.ROSTER:
 		if not d.characters.has(String(id)):
 			d.characters[String(id)] = base.characters[String(id)]
+	# 하위 항목 보충 (예전 세이브)
+	for k in base:
+		if base[k] is Dictionary and d[k] is Dictionary:
+			for kk in base[k]:
+				if not d[k].has(kk):
+					d[k][kk] = base[k][kk]
 	d.version = SAVE_VERSION
 	return d
 
@@ -232,6 +241,7 @@ func level_up(id: StringName) -> String:
 	if not spend("credit", Progression.level_up_cost(lv)):
 		return "credit"
 	s.level = lv + 1
+	Missions.track(self, "levelup", 1)
 	_commit()
 	return ""
 
@@ -249,6 +259,7 @@ func break_through(id: StringName) -> String:
 		return "shards"
 	s.shards = int(s.shards) - cost
 	s.break = b + 1
+	Missions.track(self, "break", 1)
 	_commit()
 	return ""
 
@@ -259,13 +270,56 @@ func start_stage(stage_id: String) -> bool:
 	return spend("energy", int(StageDefs.get_def(stage_id).get("energy", STAGE_ENERGY)))
 
 
-func clear_stage(stage_id: String) -> Dictionary:
+## 전투 클리어. stars: 이번 전투의 별 (1~3, 최고 기록만 남김)
+func clear_stage(stage_id: String, stars: int = 1) -> Dictionary:
 	var first: bool = not (stage_id in data.story.cleared)
-	var m: float = StageDefs.get_def(stage_id).get("reward_mult", 1.0)
-	var reward := {"credit": int(12000 * m), "player_exp": int(300 * m), "bp_xp": int(60 * m), "crystal": int(30 * m)}
+	var reward := stage_reward(stage_id)
 	if first:
 		data.story.cleared.append(stage_id)
 		reward.crystal += 160
+		if StageDefs.is_boss(stage_id):
+			reward["shards"] = {String(Progression.ROSTER[randi() % Progression.ROSTER.size()]): 5}
+	var best := int(data.story.stars.get(stage_id, 0))
+	if stars > best:
+		data.story.stars[stage_id] = clampi(stars, 1, 3)
 	grant(reward)
+	Missions.track(self, "battle", 1)
+	if StageDefs.is_boss(stage_id):
+		Missions.track(self, "boss", 1)
 	reward["first_clear"] = first
+	reward["stars"] = stars
 	return reward
+
+
+## 스테이지 기본 보상 (첫 클리어 보너스 제외).
+static func stage_reward(stage_id: String) -> Dictionary:
+	var m: float = StageDefs.get_def(stage_id).get("reward_mult", 1.0)
+	return {"credit": int(12000 * m), "player_exp": int(300 * m), "bp_xp": int(60 * m), "crystal": int(30 * m)}
+
+
+## 별 3개로 클리어한 스테이지를 전투 없이 반복 (명일방주 · 무기미도의 소탕). 실패 사유: "stars", "energy"
+func sweep(stage_id: String, times: int) -> Dictionary:
+	if StageDefs.stars(self, stage_id) < 3:
+		return {"error": "stars"}
+	var cost := int(StageDefs.get_def(stage_id).get("energy", STAGE_ENERGY)) * times
+	if not spend("energy", cost):
+		return {"error": "energy"}
+	var one := stage_reward(stage_id)
+	var total := {}
+	for k in one:
+		total[k] = int(one[k]) * times
+	grant(total)
+	Missions.track(self, "battle", times)
+	Missions.track(self, "sweep", times)
+	return total
+
+
+## 기록 재생 노드 열람. 처음 열람하면 크리스탈 50.
+func read_record(code: String) -> bool:
+	if StageDefs.is_battle(code) or not StageDefs.is_unlocked(self, code):
+		return false
+	if code in data.story.read:
+		return false
+	data.story.read.append(code)
+	grant({"crystal": 50})
+	return true
