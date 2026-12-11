@@ -52,6 +52,7 @@ static func default_data(t: int, uid: String) -> Dictionary:
 		"missions": {},
 		"base": {},
 		"tutorial": [],
+		"party": {"leader": "j"},
 	}
 
 
@@ -204,6 +205,29 @@ func _add_player_exp(v: int) -> void:
 	while int(p.exp) >= Progression.player_exp_to_next(int(p.level)):
 		p.exp = int(p.exp) - Progression.player_exp_to_next(int(p.level))
 		p.level = int(p.level) + 1
+
+
+# ---------- 파티 ----------
+
+## 지휘(직접 조작) 캐릭터.
+func party_leader() -> StringName:
+	var id := StringName(str(data.get("party", {}).get("leader", "j")))
+	return id if id in Progression.ROSTER else Progression.ROSTER[0]
+
+
+func set_party_leader(id: StringName) -> void:
+	data.party = {"leader": String(id)}
+	_commit()
+
+
+## 전투 배치 순서: 지휘 캐릭터가 맨 앞, 나머지는 원래 순서.
+func party_order() -> Array[StringName]:
+	var lead := party_leader()
+	var out: Array[StringName] = [lead]
+	for id in Progression.ROSTER:
+		if id != lead:
+			out.append(id)
+	return out
 
 
 # ---------- 캐릭터 ----------

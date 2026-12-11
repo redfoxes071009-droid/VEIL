@@ -424,3 +424,10 @@ STAGE_SWEEP,소탕 ×%d,Sweep ×%d
 STAGE_SWEEP_LOCKED,별 3개로 클리어하면 소탕(전투 없이 보상)이 열립니다.,Clear with 3 stars to unlock Sweep (rewards without fighting).
 STAGE_SWEEP_DONE,소탕 ×%d 완료: %s,Swept ×%d: %s
 MSG_PARTY_DOWN,파티가 전멸했습니다.,The whole party has fallen.
+FORM_TITLE,파티 편성,Party Formation
+FORM_PARTY_ELEMENTS,파티 속성,Party Elements
+FORM_HINT,"카드를 눌러 지휘(직접 조작)할 캐릭터를 고르세요. 나머지 셋은 AI가 함께 싸우고, 지휘 캐릭터가 쓰러지면 다음 캐릭터가 지휘를 넘겨받습니다.","Press a card to choose who you control. The other three fight alongside you; if your leader falls, the next one takes command."
+FORM_POWER,파티 전투력 %s  ·  권장 Lv.%d,Party Power %s  ·  Rec. Lv.%d
+FORM_SET_LEADER,지휘 캐릭터로 지정,Set as leader
+FORM_LEADER,지휘,LEADER
+FORM_CARD_POWER,전투력 %s,Power %s

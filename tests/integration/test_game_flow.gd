@@ -210,7 +210,17 @@ func test_full_flow() -> void:
 	var energy0: int = save.get_currency("energy")
 	story.popup.find_child("StartButton", true, false).pressed.emit()
 	await sm.scene_change_finished
-	check_eq(_current().name, &"Battle", "출격 → 전투")
+	check_eq(_current().scene_file_path, sm.FORMATION_SCENE, "출격 → 파티 편성")
+	check_eq(save.get_currency("energy"), energy0, "편성 화면에서는 아직 에너지 그대로")
+	var form := _current()
+	check(form.find_child("Card_j", true, false) != null and form.find_child("Card_phase", true, false) != null, "편성: 카드 4장")
+	form.find_child("Card_ra", true, false).pressed.emit()
+	check_eq(save.party_leader(), &"ra", "카드 누르면 지휘 변경")
+	form.find_child("Card_j", true, false).pressed.emit()
+	check_eq(save.party_order()[0], &"j", "지휘 J 맨 앞")
+	form.find_child("Deploy", true, false).pressed.emit()
+	await sm.scene_change_finished
+	check_eq(_current().name, &"Battle", "편성 → 전투")
 	check_eq(save.get_currency("energy"), energy0 - 10, "에너지 10 소모")
 	check_eq(gm.state, gm.State.PLAYING, "상태 PLAYING")
 	var world: CombatWorld = _current().world
@@ -251,6 +261,8 @@ func test_full_flow() -> void:
 	var start12: Button = _current().popup.find_child("StartButton", true, false)
 	check(not start12.disabled, "1-2 출격 가능")
 	start12.pressed.emit()
+	await sm.scene_change_finished
+	_current().deploy()
 	await sm.scene_change_finished
 	check_eq(sm.battle_stage, "1-2", "1-2 전투 진입")
 	var w12: CombatWorld = _current().world

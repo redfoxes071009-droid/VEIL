@@ -90,7 +90,7 @@ func _build() -> void:
 	var bh := UiStyle.hbox(30)
 	bar.add_child(bh)
 	var j := world.leader
-	bh.add_child(_slot_group("J", [[j, "skill", "Q"], [j, "ult", "R"]]))
+	bh.add_child(_slot_group(j.display_name, [[j, "skill", "Q"], [j, "ult", "R"]]))
 	var dodge := UiStyle.vbox(6)
 	dodge.add_child(UiStyle.label("HUD_DODGE", 13, UiStyle.TEXT_MUTED, true))
 	var dk := UiStyle.panel(UiStyle.BG_PANEL, UiStyle.LINE_DEFAULT, 0)
@@ -157,11 +157,19 @@ func _slot_group(title: String, slots: Array) -> VBoxContainer:
 		box.custom_minimum_size = Vector2(76, 76)
 		box.add_theme_stylebox_override("panel", UiStyle.box(UiStyle.BG_PANEL, UiStyle.LINE_DEFAULT, 4, 0))
 		box.tooltip_text = u.data.skill_name if s[1] == "skill" else u.data.ult_name
-		var icon := ColorRect.new()
-		icon.color = u.color_main
-		icon.position = Vector2(22, 12)
-		icon.size = Vector2(32, 32)
-		box.add_child(icon)
+		# 스킬 칸: 캐릭터 얼굴 토큰 (궁극기는 속성 아이콘 위에 작은 토큰)
+		if s[1] == "skill":
+			var tok := TextureRect.new()
+			var tp := "res://assets/characters/%s/token.png" % u.data.id
+			tok.texture = load(tp) if ResourceLoader.exists(tp) else null
+			tok.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tok.position = Vector2(16, 8)
+			tok.size = Vector2(44, 44)
+			box.add_child(tok)
+		else:
+			var el := ElementIcon.make(int(u.data.element), 44)
+			el.position = Vector2(16, 8)
+			box.add_child(el)
 		var cover := ColorRect.new()
 		cover.color = Color(0, 0, 0, 0.6)
 		cover.position = Vector2.ZERO

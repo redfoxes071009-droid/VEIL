@@ -30,7 +30,8 @@ func _ready() -> void:
 	world = CombatWorld.new()
 	world.name = "CombatWorld"
 	vp.add_child(world)
-	world.setup_stage(SaveManager.party_levels() if SaveManager.is_loaded() else {}, 0, StageDefs.get_def(SceneManager.battle_stage))
+	world.setup_stage(SaveManager.party_levels() if SaveManager.is_loaded() else {}, 0, StageDefs.get_def(SceneManager.battle_stage),
+		SaveManager.party_order() if SaveManager.is_loaded() else [])
 	for u in world.party:
 		if u != world.leader:
 			u.auto_skills = SettingsManager.ally_auto_skills

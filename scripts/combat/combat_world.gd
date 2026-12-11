@@ -51,11 +51,13 @@ const DEFAULT_ENEMIES := [["bite_mutant", 270, 150], ["bite_mutant", 285, 200], 
 	["bite_gunner", 330, 120], ["bite_brute", 470, 110], ["bite_gunner", 520, 70], ["bite_gunner", 510, 200]]
 
 
-func setup_stage(levels: Dictionary, seed_value: int = 0, stage: Dictionary = {}) -> void:
+func setup_stage(levels: Dictionary, seed_value: int = 0, stage: Dictionary = {}, order_in: Array = []) -> void:
 	rng.seed = seed_value if seed_value != 0 else randi()
 	apply_map(int(stage.get("map", 0)))
-	var spawn := Vector2(60, 180)
+	var spawn := Vector2(140, 180)   # 왼쪽 HUD 카드에 가리지 않게
 	var order: Array[StringName] = [&"j", &"ra", &"stage", &"phase"]
+	if order_in.size() == 4:
+		order.assign(order_in)
 	for i in order.size():
 		var d := Progression.load_character(order[i])
 		var u := Unit.new()
@@ -91,6 +93,8 @@ func _spawn_enemy(kind: StringName, p: Vector2) -> Unit:
 
 ## 전투 맵 배치 (StageDefs.MAPS): 장애물 · 단말 · 출구, 길찾기 격자.
 func apply_map(index: int) -> void:
+	_map_index = clampi(index, 0, StageDefs.MAPS.size() - 1)
+	_floor = null
 	var m: Dictionary = StageDefs.MAPS[clampi(index, 0, StageDefs.MAPS.size() - 1)]
 	obstacles.clear()
 	for o in m.obstacles:
@@ -415,22 +419,38 @@ func spawn_fx(kind: StringName, pos: Vector2, params: Dictionary) -> void:
 	add_child(fx)
 
 
+var _floor: Texture2D
+var _map_index := 0
+
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, SIZE), Color("#11161C"))
-	for x in range(0, int(SIZE.x), 20):
-		draw_line(Vector2(x, 0), Vector2(x, SIZE.y), Color(1, 1, 1, 0.03))
-	for y in range(0, int(SIZE.y), 20):
-		draw_line(Vector2(0, y), Vector2(SIZE.x, y), Color(1, 1, 1, 0.03))
-	draw_rect(Rect2(0, 0, SIZE.x, 8), Color("#1C242D"))
+	if _floor == null:
+		_floor = load("res://assets/battle/floor_%d.png" % _map_index)
+	draw_texture(_floor, Vector2.ZERO)
 	for r in obstacles:
-		draw_rect(r, Color("#232C36"))
-		draw_rect(r, Color("#2E3844"), false, 1.0)
-	# 단말
+		draw_rect(Rect2(r.position + Vector2(3, 4), r.size), Color(0, 0, 0, 0.35))
+		draw_rect(r, Color("#2A333E"))
+		draw_rect(Rect2(r.position, Vector2(r.size.x, r.size.y - 5)), Color("#3A4552"))
+		draw_rect(Rect2(r.position, Vector2(r.size.x, 2)), Color("#55626F"))
+		draw_rect(r, Color("#151B22"), false, 1.0)
+		if r.size.x >= 40:
+			var x := r.position.x + 4
+			while x < r.end.x - 8:
+				draw_colored_polygon(PackedVector2Array([Vector2(x, r.end.y - 4), Vector2(x + 4, r.end.y - 4), Vector2(x + 7, r.end.y - 1), Vector2(x + 3, r.end.y - 1)]), Color("#6B5A1C"))
+				x += 9
 	var tc := Color("#B6FF3B") if not terminal_done else Color("#4A5560")
-	draw_rect(Rect2(terminal_pos - Vector2(5, 8), Vector2(10, 14)), Color("#1C242D"))
-	draw_rect(Rect2(terminal_pos - Vector2(5, 8), Vector2(10, 14)), tc, false, 1.0)
-	draw_rect(Rect2(terminal_pos - Vector2(3, 6), Vector2(6, 4)), tc)
-	# 출구
+	var t0 := terminal_pos
+	if not terminal_done:
+		draw_circle(t0, 14, Color(tc, 0.08))
+		draw_circle(t0, 9, Color(tc, 0.10))
+	draw_rect(Rect2(t0 - Vector2(7, 9), Vector2(14, 16)), Color("#1C242D"))
+	draw_rect(Rect2(t0 - Vector2(7, 9), Vector2(14, 16)), Color("#0A0E12"), false, 1.0)
+	draw_rect(Rect2(t0 - Vector2(5, 7), Vector2(10, 6)), tc)
+	draw_rect(Rect2(t0 + Vector2(-5, 1), Vector2(10, 1)), Color(tc, 0.6))
+	draw_rect(Rect2(t0 + Vector2(-5, 3), Vector2(6, 1)), Color(tc, 0.4))
 	var ec := Color("#3FE0C8") if terminal_done else Color("#E5484D")
-	draw_rect(exit_rect, Color(ec, 0.15))
+	draw_rect(exit_rect, Color(ec, 0.12 if terminal_done else 0.08))
 	draw_rect(exit_rect, ec, false, 1.0)
+	var mid := exit_rect.get_center()
+	for k in 3:
+		var ax := mid.x - 6 + k * 5
+		draw_polyline(PackedVector2Array([Vector2(ax, mid.y - 4), Vector2(ax + 3, mid.y), Vector2(ax, mid.y + 4)]), Color(ec, 0.5 + 0.15 * k), 1.0)

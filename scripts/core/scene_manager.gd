@@ -18,6 +18,7 @@ const EVENT_SCENE := "res://scenes/ui/event.tscn"
 const MISSION_SCENE := "res://scenes/ui/missions.tscn"
 const BASE_SCENE := "res://scenes/ui/base.tscn"
 const INVENTORY_SCENE := "res://scenes/ui/inventory.tscn"
+const FORMATION_SCENE := "res://scenes/ui/formation.tscn"
 
 ## 출격할 스토리 스테이지 (스토리 화면 → 전투 씬)
 var battle_stage := "1-1"

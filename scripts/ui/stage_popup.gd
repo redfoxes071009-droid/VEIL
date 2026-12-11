@@ -187,8 +187,9 @@ func _sweep(times: int) -> void:
 func _deploy() -> void:
 	if not StageDefs.is_unlocked(SaveManager, code):
 		return
-	if not SaveManager.start_stage(code):
+	# 에너지는 편성 화면의 「출격」에서 씁니다. 여기서는 부족하면 미리 알려 줌.
+	if SaveManager.get_currency("energy") < int(StageDefs.get_def(code).get("energy", 10)):
 		_body.add_child(UiStyle.label("ERR_ENERGY", 16, Color("#FF6B6B"), true))
 		return
 	SceneManager.battle_stage = code
-	SceneManager.change_scene(SceneManager.BATTLE_SCENE)
+	SceneManager.change_scene(SceneManager.FORMATION_SCENE)
