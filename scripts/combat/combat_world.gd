@@ -336,6 +336,7 @@ func deal_damage(src: Unit, dst: Unit, mult: float, opts: Dictionary = {}) -> fl
 	if dst.brain and dst.brain.is_enemy:
 		dst.brain.wake(dst)
 	var col := CharacterData.element_color(src.element) if src.team == Unit.Team.PLAYER else Color("#FF6B6B")
+	sfx("hit", -10.0 if not crit else -5.0, 0.07)
 	spawn_fx(&"text", dst.position + Vector2(rng.randf_range(-4, 4), -14),
 		{"text": str(int(dealt)) + ("!" if crit else ""), "color": col, "size": 9 if crit else 7})
 	return dealt
@@ -402,10 +403,17 @@ func interact(u: Unit) -> bool:
 	if not can_interact(u):
 		return false
 	terminal_done = true
+	sfx("terminal")
 	message.emit("MSG_TERMINAL")
 	objective_changed.emit("OBJ_EXIT")
 	queue_redraw()
 	return true
+
+
+## 효과음 (AudioManager 가 없으면 조용히 넘어감 — 테스트용 단독 실행 포함)
+func sfx(name: String, db: float = 0.0, gap: float = 0.05) -> void:
+	if is_inside_tree() and has_node("/root/AudioManager"):
+		get_node("/root/AudioManager").play(name, db, gap)
 
 
 func spawn_fx(kind: StringName, pos: Vector2, params: Dictionary) -> void:

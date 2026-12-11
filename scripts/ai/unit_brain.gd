@@ -132,6 +132,7 @@ func _boss_slam(u: Unit, s: Dictionary, delta: float) -> void:
 		_slam_wind = float(s.windup)
 		_slam_at = u.target.position if s.get("ranged", false) else u.position
 		w.spawn_fx(&"ring", _slam_at, {"radius": float(s.radius) * 0.5, "color": Color("#FF4D5E")})
+		w.sfx("warn", -4.0)
 		w.spawn_fx(&"warn", _slam_at, {"radius": float(s.radius), "color": Color("#FF4D5E"), "life": float(s.windup)})
 
 

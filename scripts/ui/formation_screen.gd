@@ -61,6 +61,7 @@ func _build_content(c: Control) -> void:
 	v.add_child(bottom)
 	refresh()
 	_start.grab_focus.call_deferred()
+	(func(): Tutorial.show_once(self, "formation", "TUT_FORM_TITLE", "TUT_FORM_BODY", _cards.get_global_rect())).call_deferred()
 
 
 func refresh() -> void:

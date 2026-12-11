@@ -5,6 +5,7 @@ extends Node
 
 
 func _ready() -> void:
+	Tutorial.enabled = false
 	get_tree().current_scene = null
 	_run.call_deferred()
 

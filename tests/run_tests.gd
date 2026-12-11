@@ -20,6 +20,7 @@ func _ready() -> void:
 
 func _run(tree: SceneTree) -> void:
 	TranslationServer.set_locale("ko")
+	Tutorial.enabled = false   # 처음 안내 창은 테스트 흐름을 막지 않도록 끔 (test_tutorial 에서 따로 검사)
 	var total := 0
 	var failed: Array[String] = []
 	for path: String in SUITES:

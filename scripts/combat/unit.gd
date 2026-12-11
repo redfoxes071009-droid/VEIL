@@ -197,6 +197,8 @@ func add_contamination(v: float) -> void:
 
 func _die() -> void:
 	alive = false
+	if world and team == Team.ENEMY:
+		world.sfx("enemy_down", -6.0)
 	statuses.clear()
 	modulate.a = DOWNED_FADE
 	died.emit(self)
@@ -218,13 +220,18 @@ func can_use_ult() -> bool:
 func use_skill(hold: bool = false, aim: Vector2 = Vector2.INF) -> bool:
 	if not can_use_skill():
 		return false
-	return kit.use_skill(hold, _aim_or_default(aim))
+	var ok := kit.use_skill(hold, _aim_or_default(aim))
+	if ok and world:
+		world.sfx("skill", -6.0)
+	return ok
 
 
 func use_ult(aim: Vector2 = Vector2.INF) -> bool:
 	if not can_use_ult():
 		return false
 	var ok := kit.use_ult(_aim_or_default(aim))
+	if ok and world:
+		world.sfx("ult", -2.0)
 	if ok:
 		contamination = 0.0
 		ult_cd = data.ult_cooldown

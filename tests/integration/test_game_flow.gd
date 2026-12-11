@@ -281,3 +281,27 @@ func test_full_flow() -> void:
 	check_eq(_current().selected_index(), 0, "저장이 있으면 계속하기가 처음 선택")
 	save.delete_save()
 	save.path = save.DEFAULT_PATH
+
+
+func test_tutorial_once() -> void:
+	var save: Node = tree.root.get_node("SaveManager")
+	save.path = "user://test_tut.json"
+	save.new_game()
+	Tutorial.enabled = true
+	var host := Control.new()
+	tree.root.add_child(host)
+	var t := Tutorial.show_once(host, "story", "TUT_STORY_TITLE", "TUT_STORY_BODY")
+	check(t != null, "처음엔 안내가 뜸")
+	t.close()
+	await wait_frames(1)
+	check("story" in save.data.tutorial, "본 안내는 저장")
+	check(Tutorial.show_once(host, "story", "TUT_STORY_TITLE", "TUT_STORY_BODY") == null, "두 번째는 안 뜸")
+	var b := Tutorial.show_once(host, "battle", "TUT_BATTLE_TITLE", "TUT_BATTLE_BODY", Rect2(), true)
+	await wait_frames(1)
+	check(tree.paused, "전투 안내는 일시정지")
+	b.close()
+	check(not tree.paused, "확인하면 다시 진행")
+	Tutorial.enabled = false
+	host.queue_free()
+	save.delete_save()
+	save.path = save.DEFAULT_PATH

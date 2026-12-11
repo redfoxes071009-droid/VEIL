@@ -41,7 +41,16 @@ func _ready() -> void:
 		signin = SigninPopup.new()
 		signin.name = "Signin"
 		add_child(signin)
-		signin.closed.connect(func(): signin = null)
+		signin.closed.connect(func():
+			signin = null
+			_tutorial())
+	else:
+		_tutorial.call_deferred()
+
+
+func _tutorial() -> void:
+	if is_inside_tree():
+		Tutorial.show_once(self, "lobby", "TUT_LOBBY_TITLE", "TUT_LOBBY_BODY", hotspots.Story.get_global_rect())
 
 
 func _build() -> void:

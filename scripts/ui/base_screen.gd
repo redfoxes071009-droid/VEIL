@@ -13,6 +13,7 @@ func _ready() -> void:
 	t.autostart = true
 	t.timeout.connect(_tick)
 	add_child(t)
+	(func(): Tutorial.show_once(self, "base", "TUT_BASE_TITLE", "TUT_BASE_BODY")).call_deferred()
 
 
 func _build_content(c: Control) -> void:

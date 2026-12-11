@@ -103,9 +103,9 @@ LOBBY_SHOP,상점,Shop
 LOBBY_SHOP_SUB,크레딧 · 에너지 · 조각,Credits · Energy · Shards
 LOBBY_STORY,스토리,Story
 LOBBY_STORY_SUB,메인 1-1  ·  붕괴 구역 침투,Main 1-1  ·  Into the Ruins
-LOBBY_VERSION,VEIL PROTOTYPE 0.2  ·  임시 UI · 일러스트는 사용자 제공 PDF,VEIL PROTOTYPE 0.2  ·  Placeholder UI · Art from user PDF
-MAIL_PROTO,프로토타입 테스트 보상,Prototype Test Reward
-MAIL_PROTO_BODY,테스트에 참여해 주셔서 감사합니다.,Thank you for testing.
+LOBBY_VERSION,VEIL 1.0,VEIL 1.0
+MAIL_PROTO,장막 A 공개 기념 보상,Veil A Launch Gift
+MAIL_PROTO_BODY,장막 A 공개를 기념해 보급품을 보내드립니다.,Supplies to celebrate the launch of Veil A.
 MAIL_WELCOME,VEIL에 오신 것을 환영합니다,Welcome to VEIL
 MAIL_WELCOME_BODY,모집에 쓸 수 있는 크리스탈을 보내드립니다.,Here are some crystals for recruitment.
 MENU_CONTINUE,계속하기,Continue
@@ -113,8 +113,10 @@ MENU_TO_LOBBY,로비로,Return to Lobby
 MSG_LEADER_DOWN,지휘 캐릭터가 쓰러졌습니다. 다음 캐릭터가 지휘를 넘겨받습니다.,Your leader fell. The next character takes command.
 MSG_TERMINAL,[단말 기록] 큐브 반출 목록 #A-17 … 일부 손상. 'BITE 수송대가 3구역으로 이동' — 출구 잠금이 해제되었습니다.,[Terminal] Cube export list #A-17 … partially corrupted. 'BITE convoy moving to Sector 3' — Exit unlocked.
 NEW_GAME_CONFIRM,저장된 진행을 지우고 새로 시작할까요?,Delete your saved progress and start over?
-NOTICE_1_BODY,이 빌드는 전투·로비 구조 확인용 프로토타입입니다. 그래픽 일부와 모든 사운드는 임시입니다.,This build is a prototype for combat and lobby structure. Some graphics and all audio are placeholders.
-NOTICE_1_TITLE,[안내] 프로토타입 0.2,[Info] Prototype 0.2
+NOTICE_1_BODY,"장막 A 메인 스토리(파트 P1 · 01 · 02, 34개 노드)와 보스 4종이 열렸습니다.
+새 기능: 가로로 이어지는 스토리 맵, 별 3개 평가와 소탕, 자동 전투 · 2배속, 파티 편성(지휘 캐릭터 선택), 건설(발전소 · 제작소 · 연구실 · 정보실), 일일 · 주간 임무와 업적, 출석 체크, 창고.","Veil A's main story (parts P1 · 01 · 02, 34 nodes) and 4 bosses are now open.
+New: a continuous story map, 3-star ratings and sweeps, auto battle and 2x speed, party formation (choose your leader), Construction (Power Plant · Workshop · Lab · Intel Room), daily · weekly missions and achievements, check-ins, and Storage."
+NOTICE_1_TITLE,[업데이트] VEIL 1.0 — 장막 A 전체 공개,[Update] VEIL 1.0 — Veil A Complete
 NOTICE_2_BODY,"VEIL은 인터넷 연결 없이 플레이할 수 있고, 진행은 이 PC에만 저장됩니다.",VEIL plays fully offline; progress is saved on this PC only.
 NOTICE_2_TITLE,[안내] 오프라인 저장,[Info] Offline Saves
 OBJ_EXIT,출구로 이동,Reach the exit
@@ -232,19 +234,21 @@ STAGE_S1_2_DESC,서브 의뢰: BITE 수송 경로의 호위 병력을 무력화�
 STAGE_S1_3_TITLE,S1-3  실험체 회수반,S1-3  Retrieval Squad
 STAGE_S1_3_DESC,서브 의뢰: 실험체를 회수하러 온 BITE 정예 회수반을 저지하라. 고난도.,Side job: stop the BITE elite squad sent to retrieve the subjects. High difficulty.
 MENU_CREDITS,크레딧,Credits
-CREDITS_BODY,"《VEIL:UNDEFINED》 프로토타입 0.2
+CREDITS_BODY,"《VEIL:UNDEFINED》 1.0
 
 기획 · 디자인 · 일러스트 — VEIL 팀
 개발 — VEIL 팀 · Claude
 엔진 — Godot Engine 4.7 (MIT 라이선스)
-글꼴 — Noto Sans KR · Rajdhani (SIL Open Font License 1.1)
+글꼴 — Noto Sans KR · Rajdhani · Roboto Condensed (SIL Open Font License 1.1)
+음악 · 효과음 — VEIL 팀 (게임용으로 직접 합성)
 
-플레이해 주셔서 감사합니다.","《VEIL:UNDEFINED》 Prototype 0.2
+플레이해 주셔서 감사합니다.","《VEIL:UNDEFINED》 1.0
 
 Design · Art — Team VEIL
 Development — Team VEIL · Claude
 Engine — Godot Engine 4.7 (MIT License)
-Fonts — Noto Sans KR · Rajdhani (SIL Open Font License 1.1)
+Fonts — Noto Sans KR · Rajdhani · Roboto Condensed (SIL Open Font License 1.1)
+Music · SFX — Team VEIL (synthesized for the game)
 
 Thank you for playing."
 LOBBY_CONSTRUCTION,건설,Construction
@@ -431,3 +435,21 @@ FORM_POWER,파티 전투력 %s  ·  권장 Lv.%d,Party Power %s  ·  Rec. Lv.%d
 FORM_SET_LEADER,지휘 캐릭터로 지정,Set as leader
 FORM_LEADER,지휘,LEADER
 FORM_CARD_POWER,전투력 %s,Power %s
+TUT_TAG,안내,GUIDE
+TUT_OK,확인,Got it
+TUT_LOBBY_TITLE,다크웹 의뢰를 받을 시간입니다,Time to take a dark web job
+TUT_LOBBY_BODY,"「스토리」 카드에서 장막 A의 첫 의뢰를 시작하세요. 캐릭터 육성은 「캐릭터」, 시설 생산은 「건설」, 일일 임무와 창고는 오른쪽 위 ≡ 메뉴에 있습니다.","Start Veil A's first job from the Story card. Raise characters in Character, run facilities in Construction, and find missions and storage in the ≡ menu at the top right."
+TUT_STORY_TITLE,스토리 맵,Story Map
+TUT_STORY_BODY,"지도는 옆으로 이어집니다. 마우스 휠 · 끌기 · 방향키로 움직이고, 위쪽 장막 화살표로 파트를 건너뜁니다. 기록 재생 노드를 열람해야 다음 메인 스테이지가 열리고, 별 3개로 클리어한 스테이지는 소탕할 수 있습니다.","The map runs sideways. Scroll with the wheel, drag or arrow keys, and jump parts with the arrows at the top. Read record nodes to open the next main stage; stages cleared with 3 stars can be swept."
+TUT_FORM_TITLE,파티 편성,Party Formation
+TUT_FORM_BODY,카드를 눌러 직접 조작할 「지휘」 캐릭터를 고르세요. 나머지 셋은 AI가 함께 싸웁니다.,Press a card to pick the leader you control. The other three fight with you under AI.
+TUT_BATTLE_TITLE,전투 조작,Battle Controls
+TUT_BATTLE_BODY,"WASD 이동 · 좌클릭 대상 지정 · Q 스킬(길게 누르면 J 은신) · R 궁극기 · Space 회피
+1 / 2 / 3 동료 스킬 · Shift+1 / 2 / 3 동료 궁극기 · F 단말 조사
+T 자동 전투 · X 2배속 · Esc 일시정지
+단말을 조사한 뒤 출구로 가면 클리어입니다.","WASD move · LMB target · Q skill (hold: J stealth) · R ultimate · Space dodge
+1 / 2 / 3 ally skills · Shift+1 / 2 / 3 ally ultimates · F investigate
+T auto battle · X 2x speed · Esc pause
+Investigate the terminal, then reach the exit to clear."
+TUT_BASE_TITLE,건설,Construction
+TUT_BASE_BODY,"시설은 게임을 꺼도 최대 12시간분까지 자원을 만듭니다. 캐릭터를 배치하면 생산량이 늘고, 속성이 맞으면 더 늘어납니다. 크레딧으로 레벨을 올리세요.","Facilities keep producing up to 12 hours' worth while you are away. Assign characters to boost output, more if the element matches. Upgrade with Credits."

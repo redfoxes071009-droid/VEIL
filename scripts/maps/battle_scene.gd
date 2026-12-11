@@ -50,6 +50,14 @@ func _ready() -> void:
 	set_auto(auto)
 	set_speed(speed)
 	GameManager.set_state(GameManager.State.PLAYING)
+	var layer := CanvasLayer.new()
+	layer.layer = 30
+	add_child(layer)
+	var holder := Control.new()
+	holder.set_anchors_preset(Control.PRESET_FULL_RECT)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(holder)
+	(func(): Tutorial.show_once(holder, "battle", "TUT_BATTLE_TITLE", "TUT_BATTLE_BODY", Rect2(), true)).call_deferred()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -89,6 +97,7 @@ func _exit_tree() -> void:
 
 func _on_finished(won: bool) -> void:
 	Engine.time_scale = 1.0
+	world.sfx("victory" if won else "defeat")
 	var stars := world.stars_earned()
 	await get_tree().create_timer(0.8).timeout
 	var reward := {}

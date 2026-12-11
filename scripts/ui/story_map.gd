@@ -45,6 +45,7 @@ func _ready() -> void:
 	var b: Control = node_buttons.get(focus_code)
 	if b:
 		b.grab_focus.call_deferred()
+	(func(): Tutorial.show_once(self, "story", "TUT_STORY_TITLE", "TUT_STORY_BODY")).call_deferred()
 
 
 func max_scroll() -> float:
